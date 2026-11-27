@@ -4,7 +4,7 @@ function createId(): string {
   return crypto.randomUUID()
 }
 
-function createMap(title = "Untitled map", rootText = ""): MindMap {
+function createMap(title = "", rootText = ""): MindMap {
   const rootId = createId()
   return {
     id: createId(),
@@ -53,4 +53,11 @@ function depthOf(map: MindMap, id: NodeId): number {
   return depth
 }
 
-export { createId, createMap, depthOf, getNode, isInSubtree, subtreeIds }
+function mapTitle(map: MindMap): string {
+  const explicit = map.title.trim()
+  if (explicit) return explicit
+  const root = map.nodes[map.rootId]?.text.split("\n")[0]?.trim()
+  return root || "Untitled map"
+}
+
+export { createId, createMap, mapTitle, depthOf, getNode, isInSubtree, subtreeIds }

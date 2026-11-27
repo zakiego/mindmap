@@ -1,5 +1,6 @@
 import { createStore, del, entries, get, set, type UseStore } from "idb-keyval"
 import { validateMap } from "./file"
+import { mapTitle } from "./map"
 import type { MapSummary, MindMap } from "./types"
 
 interface Storage {
@@ -10,7 +11,7 @@ interface Storage {
 }
 
 function summarize(map: MindMap): MapSummary {
-  return { id: map.id, title: map.title, updatedAt: map.updatedAt }
+  return { id: map.id, title: mapTitle(map), updatedAt: map.updatedAt }
 }
 
 function byRecent(a: MapSummary, b: MapSummary) {
