@@ -16,8 +16,8 @@ type CanvasApi = {
 
 type CanvasRootProps = CanvasOptions & Omit<PartProps<"div">, "defaultValue"> & { apiRef?: Ref<CanvasApi> }
 
-function CanvasRoot({ bounds, defaultViewport, apiRef, ...props }: CanvasRootProps) {
-  const handle = usePrimitive(canvas, { bounds, defaultViewport })
+function CanvasRoot({ bounds, focus, defaultViewport, apiRef, ...props }: CanvasRootProps) {
+  const handle = usePrimitive(canvas, { bounds, focus, defaultViewport })
   useImperativeHandle(
     apiRef,
     () => ({

@@ -184,7 +184,7 @@
 
 [data-look="branches"] [data-slot="mindmap-node"][data-depth="1"] {
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: 18px;
   background: color-mix(in oklch, var(--hue) 16%, var(--base));
   box-shadow: 0 0 0 1px color-mix(in oklch, var(--hue) 45%, transparent);
   font-weight: 600;

@@ -229,6 +229,17 @@ function MapCanvas({
           edgeAnchor,
         )
       : null
+  const rootBox = layout.boxes[map.rootId]
+  const rootRect = useMemo(
+    () =>
+      rootBox && {
+        left: rootBox.x,
+        top: rootBox.y,
+        right: rootBox.x + rootBox.width,
+        bottom: rootBox.y + rootBox.height,
+      },
+    [rootBox],
+  )
   const available = availableActions(map, selectedId)
   const selectedNode = selectedId ? map.nodes[selectedId] : undefined
   const labels: Partial<Record<MindmapAction, string>> = {
@@ -250,7 +261,11 @@ function MapCanvas({
           onPointerDown={(event) => {
             if (event.target === event.currentTarget) store.getState().select(null)
           }}
-          aria-label="Canvas" bounds={layout.bounds} apiRef={canvasRef}>
+          aria-label="Canvas"
+          bounds={layout.bounds}
+          focus={rootRect}
+          apiRef={canvasRef}
+        >
           <CanvasPane>
             <CanvasWorld>
               <svg ref={edgesRef} data-slot="mindmap-edges" aria-hidden="true">
