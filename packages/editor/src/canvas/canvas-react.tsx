@@ -10,6 +10,8 @@ type CanvasApi = {
   zoomIn: () => boolean
   zoomOut: () => boolean
   reveal: (rect: CanvasRect) => boolean
+  toCanvas: (clientX: number, clientY: number) => { x: number; y: number }
+  zoom: () => number
 }
 
 type CanvasRootProps = CanvasOptions & Omit<PartProps<"div">, "defaultValue"> & { apiRef?: Ref<CanvasApi> }
@@ -23,6 +25,8 @@ function CanvasRoot({ bounds, defaultViewport, apiRef, ...props }: CanvasRootPro
       zoomIn: () => handle.api.zoomIn(),
       zoomOut: () => handle.api.zoomOut(),
       reveal: (rect) => handle.api.reveal(rect),
+      toCanvas: (x, y) => handle.api.viewport.toCanvas(x, y),
+      zoom: () => handle.api.viewport.get().zoom,
     }),
     [handle],
   )

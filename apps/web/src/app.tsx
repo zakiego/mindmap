@@ -14,7 +14,7 @@ async function start() {
 
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
-      <Editor store={store} />
+      <Editor store={store} storage={storage} />
     </StrictMode>,
   )
 }

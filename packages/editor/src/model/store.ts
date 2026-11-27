@@ -6,6 +6,7 @@ import type { Look, MindMap, NodeId } from "./types"
 type EditorState = History & {
   selectedId: NodeId
   editingId: NodeId | null
+  editSeed: string | null
   dispatch: (command: Command | null, options?: { mergeKey?: string }) => void
   undo: () => void
   redo: () => void
@@ -13,7 +14,7 @@ type EditorState = History & {
   rename: (title: string) => void
   setLook: (look: Look) => void
   select: (id: NodeId) => void
-  setEditing: (id: NodeId | null) => void
+  setEditing: (id: NodeId | null, seed?: string) => void
 }
 
 function nearestExisting(map: MindMap, ids: (NodeId | null | undefined)[]): NodeId {
@@ -44,6 +45,7 @@ function createEditorStore(initial: MindMap) {
     ...createHistory(initial),
     selectedId: initial.rootId,
     editingId: null,
+    editSeed: null,
     dispatch: (command, options) => {
       if (!command) return
       const next = execute(get(), command, options?.mergeKey)
@@ -68,7 +70,7 @@ function createEditorStore(initial: MindMap) {
     select: (id) => {
       if (get().map.nodes[id]) set({ selectedId: id })
     },
-    setEditing: (id) => set({ editingId: id }),
+    setEditing: (id, seed) => set({ editingId: id, editSeed: seed ?? null }),
   }))
 }
 
