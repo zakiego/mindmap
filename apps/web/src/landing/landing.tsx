@@ -15,7 +15,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { createDemo, finalBounds, type Key, type Step } from "./demo"
 
 const RELEASES = "https://github.com/zakiego/mindmap/releases/latest"
-const DESKTOP_RELEASED = false
+const DESKTOP_RELEASED = true
 const NARROW = 640
 const REPO = "https://github.com/zakiego/mindmap"
 const KEYS: Key[] = ["Tab", "Enter", "←", "→", "Space"]
@@ -140,7 +140,7 @@ function Hero() {
   return (
     <section className="landing-hero" aria-labelledby="hero-title">
       <Title />
-      <p className="landing-lead">Free and open source.</p>
+      <p className="landing-lead">Free and open source, on the web and your desktop.</p>
       <div className="landing-actions">
         <a href="/app" className="landing-button landing-primary">
           Open the app
