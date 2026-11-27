@@ -10,12 +10,14 @@ import type { NodeId } from "./model/types"
 function NodeEditor({
   store,
   id,
+  isRoot,
   text,
   seed,
   onDone,
 }: {
   store: EditorStore
   id: NodeId
+  isRoot: boolean
   text: string
   seed: string | null
   onDone: (refocus: boolean) => void
@@ -51,6 +53,8 @@ function NodeEditor({
     <Textarea
       ref={ref}
       aria-label="Node text"
+      dir="auto"
+      placeholder={isRoot ? "Main idea" : undefined}
       rows={1}
       autoResize
       submitShortcut="enter"

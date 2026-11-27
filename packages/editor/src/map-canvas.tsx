@@ -2,13 +2,13 @@
 
 import { bindDrag } from "@ui-sdk/core"
 import { Menu, MenuContent, MenuContextTrigger, MenuItem, MenuSeparator } from "@ui-sdk/react/menu"
-import { type PointerEvent as ReactPointerEvent, type Ref, useEffect, useMemo, useRef, useState } from "react"
+import { type PointerEvent as ReactPointerEvent, type Ref, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useStore } from "zustand"
 import { availableActions, performAction } from "./actions"
 import { type CanvasApi, CanvasPane, CanvasRoot, CanvasWorld } from "./canvas/canvas-react"
 import { computeLayout, edgePath, type Layout, type Size } from "./layout/layout"
-import { moveNode, reparent } from "./model/commands"
-import { isInSubtree, mapTitle, subtreeIds } from "./model/map"
+import { addChild, addSibling, editText, moveNode, reparent } from "./model/commands"
+import { isInSubtree, subtreeIds } from "./model/map"
 import type { EditorStore } from "./model/store"
 import type { Look, MindMap, NodeId, Point } from "./model/types"
 import { NodeEditor } from "./node-editor"
@@ -26,13 +26,14 @@ const MENU: { action: MindmapAction; label: string; shortcut: string }[][] = [
     { action: "addChild", label: "Add child", shortcut: "tab" },
     { action: "addSibling", label: "Add sibling", shortcut: "enter" },
     { action: "edit", label: "Edit text", shortcut: "f2" },
-    { action: "toggle", label: "Collapse or expand", shortcut: "space" },
+    { action: "toggle", label: "Collapse", shortcut: "space" },
   ],
   [
     { action: "moveUp", label: "Move up", shortcut: "alt+arrowup" },
     { action: "moveDown", label: "Move down", shortcut: "alt+arrowdown" },
     { action: "indent", label: "Indent", shortcut: "alt+arrowright" },
     { action: "outdent", label: "Outdent", shortcut: "alt+arrowleft" },
+    { action: "resetPosition", label: "Reset position", shortcut: "" },
   ],
   [{ action: "remove", label: "Delete", shortcut: "delete" }],
 ]
@@ -229,15 +230,27 @@ function MapCanvas({
         )
       : null
   const available = availableActions(map, selectedId)
+  const selectedNode = selectedId ? map.nodes[selectedId] : undefined
+  const labels: Partial<Record<MindmapAction, string>> = {
+    toggle: selectedNode?.collapsed ? "Expand" : "Collapse",
+  }
+  const observe = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (!el || !observer) return
+      observer.observe(el)
+      return () => observer.unobserve(el)
+    },
+    [observer],
+  )
 
   return (
     <Menu onAction={(value) => performAction(store, value as MindmapAction, store.getState().selectedId)}>
-      <MenuContextTrigger render={<div data-slot="mindmap-stage" />}>
+      <MenuContextTrigger aria-label="Node actions" render={<div data-slot="mindmap-stage" />}>
         <CanvasRoot
           onPointerDown={(event) => {
             if (event.target === event.currentTarget) store.getState().select(null)
           }}
-          aria-label={`${mapTitle(map)} canvas`} bounds={layout.bounds} apiRef={canvasRef}>
+          aria-label="Canvas" bounds={layout.bounds} apiRef={canvasRef}>
           <CanvasPane>
             <CanvasWorld>
               <svg ref={edgesRef} data-slot="mindmap-edges" aria-hidden="true">
@@ -259,7 +272,8 @@ function MapCanvas({
                 )}
               </svg>
               <MindmapTree
-                aria-label={mapTitle(map)}
+                aria-label="Mind map"
+                translate="no"
                 selected={selectedId ?? undefined}
                 rectOf={rectOf}
                 apiRef={treeRef}
@@ -267,6 +281,16 @@ function MapCanvas({
                 onSelectNode={(key) => store.getState().select(key)}
                 onAction={(action, key) => performAction(store, action, key)}
                 onType={(key, text) => store.getState().setEditing(key, text)}
+                onAdd={(kind, key, text) => {
+                  const current = store.getState()
+                  current.dispatch(
+                    kind === "child" ? addChild(current.map, key, text) : addSibling(current.map, key, text),
+                  )
+                }}
+                onSetText={(key, text) => {
+                  const current = store.getState()
+                  current.dispatch(editText(current.map, key, text))
+                }}
               >
                 {layout.order.map((id) => {
                   const box = layout.boxes[id]!
@@ -283,12 +307,10 @@ function MapCanvas({
                       side={box.side}
                       setsize={parent ? parent.childIds.length : 1}
                       posinset={parent ? parent.childIds.indexOf(id) + 1 : 1}
+                      label={node.text}
                       aria-label={node.text.trim() === "" && !editing ? "Empty node" : undefined}
-                      ref={(el: HTMLDivElement | null) => {
-                        if (!el || !observer) return
-                        observer.observe(el)
-                        return () => observer.unobserve(el)
-                      }}
+                      ref={observe}
+                      aria-description={hidden > 0 ? `${hidden} hidden` : undefined}
                       data-node-id={id}
                       data-root={node.parentId === null ? "" : undefined}
                       data-depth={box.depth}
@@ -300,12 +322,16 @@ function MapCanvas({
                       data-drop-target={drag?.target === id ? "" : undefined}
                       style={{ transform: `translate(${box.x}px, ${box.y}px)` }}
                       onPointerDown={(event) => startDrag(event, id)}
+                      onDoubleClick={() => {
+                        if (!editing) performAction(store, "edit", id)
+                      }}
                     >
                       {editing ? (
                         <NodeEditor
                           key={`${id}-${editSeed ?? ""}`}
                           store={store}
                           id={id}
+                          isRoot={node.parentId === null}
                           text={node.text}
                           seed={editSeed}
                           onDone={(refocus) => {
@@ -333,7 +359,13 @@ function MapCanvas({
           return (id && treeRef.current?.nodeElement(id)) || undefined
         }}>
         {MENU.map((group, index) => (
-          <MenuGroupItems key={group[0]!.action} group={group} available={available} separator={index > 0} />
+          <MenuGroupItems
+            key={group[0]!.action}
+            group={group}
+            available={available}
+            labels={labels}
+            separator={index > 0}
+          />
         ))}
       </MenuContent>
     </Menu>
@@ -343,26 +375,30 @@ function MapCanvas({
 function MenuGroupItems({
   group,
   available,
+  labels,
   separator,
 }: {
   group: (typeof MENU)[number]
   available: Record<MindmapAction, boolean>
+  labels: Partial<Record<MindmapAction, string>>
   separator: boolean
 }) {
   return (
     <>
       {separator && <MenuSeparator />}
-      {group.map((item) => (
-        <MenuItem
-          key={item.action}
-          value={item.action}
-          shortcut={item.shortcut}
-          disabled={!available[item.action]}
-          data-danger={item.action === "remove" ? "" : undefined}
-        >
-          {item.label}
-        </MenuItem>
-      ))}
+      {group
+        .filter((item) => item.action !== "resetPosition" || available.resetPosition)
+        .map((item) => (
+          <MenuItem
+            key={item.action}
+            value={item.action}
+            shortcut={item.shortcut || undefined}
+            disabled={!available[item.action]}
+            data-danger={item.action === "remove" ? "" : undefined}
+          >
+            {labels[item.action] ?? item.label}
+          </MenuItem>
+        ))}
     </>
   )
 }

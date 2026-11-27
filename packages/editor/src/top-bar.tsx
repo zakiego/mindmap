@@ -43,12 +43,14 @@ function IconButton({
   shortcut,
   onPress,
   disabled,
+  zoom,
   children,
 }: {
   label: string
   shortcut?: string
   onPress: () => void
   disabled?: boolean
+  zoom?: boolean
   children: ReactNode
 }) {
   return (
@@ -56,10 +58,9 @@ function IconButton({
       <ToolbarButton
         render={<TooltipTrigger />}
         aria-label={label}
-        aria-disabled={disabled ? "true" : undefined}
-        onClick={() => {
-          if (!disabled) onPress()
-        }}
+        disabled={disabled}
+        data-zoom={zoom ? "" : undefined}
+        onClick={onPress}
       >
         {children}
       </ToolbarButton>
@@ -98,6 +99,7 @@ function TopBar({
   return (
     <header data-slot="mindmap-top-bar">
       <Menu
+        presentation="auto"
         onOpenChange={(open) => {
           if (open) onLoadMaps()
         }}
@@ -141,18 +143,18 @@ function TopBar({
         <IconButton label="Redo" shortcut="mod+shift+z" disabled={!canRedo} onPress={() => store.getState().redo()}>
           <ArrowClockwise aria-hidden="true" />
         </IconButton>
-        <ToolbarSeparator />
-        <IconButton label="Zoom out" shortcut="-" onPress={() => canvas()?.zoomOut()}>
+        <ToolbarSeparator data-zoom="" />
+        <IconButton label="Zoom out" zoom onPress={() => canvas()?.zoomOut()}>
           <MagnifyingGlassMinus aria-hidden="true" />
         </IconButton>
-        <IconButton label="Zoom in" shortcut="=" onPress={() => canvas()?.zoomIn()}>
+        <IconButton label="Zoom in" zoom onPress={() => canvas()?.zoomIn()}>
           <MagnifyingGlassPlus aria-hidden="true" />
         </IconButton>
-        <IconButton label="Fit map" shortcut="0" onPress={() => canvas()?.fit()}>
+        <IconButton label="Fit map" onPress={() => canvas()?.fit()}>
           <CornersOut aria-hidden="true" />
         </IconButton>
         <ToolbarSeparator />
-        <Menu>
+        <Menu presentation="auto">
           <Tooltip>
             <ToolbarButton render={<MenuTrigger render={<TooltipTrigger />} />} aria-label="Look">
               <Palette aria-hidden="true" />
@@ -174,7 +176,7 @@ function TopBar({
           <DownloadSimple aria-hidden="true" />
         </IconButton>
         <IconButton
-          label={nextTheme === "dark" ? "Dark theme" : "Light theme"}
+          label={nextTheme === "dark" ? "Switch to dark theme" : "Switch to light theme"}
           onPress={() => {
             setTheme(nextTheme)
             setThemeState(nextTheme)

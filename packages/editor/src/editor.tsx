@@ -1,5 +1,6 @@
 "use client"
 
+import { X } from "@phosphor-icons/react/ssr"
 import { matchesShortcut } from "@ui-sdk/core"
 import {
   AlertDialog,
@@ -76,9 +77,8 @@ function Editor({ store, storage, onExport = downloadMap, onImport = pickMapFile
         await open(next)
         toast(`Imported ${mapTitle(next)}`)
       } catch (error) {
-        toast("Couldn't import that file", {
-          description: error instanceof Error ? error.message : undefined,
-        })
+        console.warn(error)
+        toast("Couldn't import that file", { description: "Pick a .mindmap file exported from Mindmap." })
       }
       return
     }
@@ -173,7 +173,9 @@ function Editor({ store, storage, onExport = downloadMap, onImport = pickMapFile
           <Toast>
             <ToastTitle />
             <ToastDescription />
-            <ToastClose aria-label="Dismiss">×</ToastClose>
+            <ToastClose aria-label="Dismiss">
+              <X aria-hidden="true" weight="bold" />
+            </ToastClose>
           </Toast>
         )}
       </ToastRegion>

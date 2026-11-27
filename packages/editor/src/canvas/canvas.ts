@@ -36,7 +36,10 @@ const canvas = definePrimitive({
   },
   slots: (slot) => ({
     root: slot({
+      role: "group",
       attrs: () => ({
+        "aria-roledescription": "canvas",
+        "aria-keyshortcuts": "0 = -",
         tabindex: "0",
         style: css({ position: "relative", overflow: "clip", "touch-action": "none" }),
       }),

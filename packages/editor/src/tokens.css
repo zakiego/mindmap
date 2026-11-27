@@ -19,6 +19,7 @@
   --text-inactive: oklch(87% 0 0);
   --brand: oklch(57.72% 0.2324 260);
   --focus: oklch(57.72% 0.2324 260);
+  --danger-text: oklch(52% 0.2 25);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -41,6 +42,7 @@
     --text-inactive: oklch(40% 0 0);
     --brand: #005aeb;
     --focus: #51a2ff;
+    --danger-text: oklch(70.4% 0.191 22);
   }
 }
 
@@ -63,4 +65,5 @@
   --text-inactive: oklch(40% 0 0);
   --brand: #005aeb;
   --focus: #51a2ff;
+  --danger-text: oklch(70.4% 0.191 22);
 }

@@ -1,5 +1,6 @@
 import {
   addChild,
+  moveNode,
   addSibling,
   deleteNode,
   indent,
@@ -44,6 +45,9 @@ function performAction(store: EditorStore, action: MindmapAction, id: NodeId | n
     case "outdent":
       state.dispatch(outdent(map, id))
       return
+    case "resetPosition":
+      state.dispatch(moveNode(map, id, undefined))
+      return
   }
 }
 
@@ -60,6 +64,7 @@ function availableActions(map: MindMap, id: NodeId | null): Record<MindmapAction
     moveDown: !!node && moveAmongSiblings(map, node.id, 1) !== null,
     indent: !!node && indent(map, node.id) !== null,
     outdent: !!node && outdent(map, node.id) !== null,
+    resetPosition: !!node?.offset,
   }
 }
 
