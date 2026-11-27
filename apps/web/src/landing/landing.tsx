@@ -11,26 +11,44 @@ import {
 } from "@phosphor-icons/react/ssr"
 import type { Icon } from "@phosphor-icons/react"
 import { Button } from "@ui-sdk/react/button"
-import { Fragment, useEffect, useMemo, useRef, useState } from "react"
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { createDemo, finalBounds, type Key, type Step } from "./demo"
 
 const RELEASES = "https://github.com/zakiego/mindmap/releases/latest"
+const DESKTOP_RELEASED = false
+const NARROW = 640
 const REPO = "https://github.com/zakiego/mindmap"
 const KEYS: Key[] = ["Tab", "Enter", "←", "→", "Space"]
 
 function useDemo() {
-  const [current, setCurrent] = useState<Step | null>(null)
-  const [playing, setPlaying] = useState(false)
-  const demo = useMemo(() => createDemo((step) => setCurrent(step)), [])
-  const bounds = useMemo(() => finalBounds(), [])
-  const stage = useRef<HTMLDivElement>(null)
+  const [step, setStep] = useState<{ step: Step | null; index: number }>({ step: null, index: -1 })
+  const [playing, setPlaying] = useState(true)
+  const [fading, setFading] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const [narrow, setNarrow] = useState(false)
+  const demo = useMemo(
+    () => createDemo((next, index) => setStep({ step: next, index }), setFading),
+    [],
+  )
+  const bounds = useMemo(() => finalBounds(narrow ? 0.15 : 0), [narrow])
+  const stage = useRef<HTMLElement>(null)
   const wanted = useRef(true)
+
+  useLayoutEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const measure = () => setNarrow(el.clientWidth < NARROW)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       wanted.current = false
       demo.finish()
-      return
+      setFinished(true)
     }
     let inView = true
     const sync = () => {
@@ -54,12 +72,13 @@ function useDemo() {
 
   const toggle = () => {
     wanted.current = !demo.playing
+    setFinished(false)
     if (wanted.current) demo.play()
     else demo.pause()
     setPlaying(demo.playing)
   }
 
-  return { demo, bounds, stage, current, playing, toggle }
+  return { demo, bounds, stage, ...step, playing, fading, finished, toggle }
 }
 
 function Mark() {
@@ -116,39 +135,52 @@ function Title() {
 }
 
 function Hero() {
-  const { demo, bounds, stage, current, playing, toggle } = useDemo()
+  const { demo, bounds, stage, step, index, playing, fading, finished, toggle } = useDemo()
+  const caption = step?.caption ?? (finished ? "Built with Tab, Enter, the arrows and Space" : "Start with one idea")
   return (
     <section className="landing-hero" aria-labelledby="hero-title">
       <Title />
-      <p className="landing-lead">Tab adds a branch, Enter adds the next idea. Free and open source.</p>
+      <p className="landing-lead">Free and open source.</p>
       <div className="landing-actions">
         <a href="/app" className="landing-button landing-primary">
           Open the app
         </a>
-        <a href={RELEASES} className="landing-button landing-secondary">
-          <AppleLogo weight="fill" aria-hidden="true" />
-          Download for Mac
-        </a>
-        <span className="landing-also">
-          <a href={RELEASES}>Windows</a>
-          <span aria-hidden="true"> · </span>
-          <a href={RELEASES}>Linux</a>
-        </span>
+        {DESKTOP_RELEASED ? (
+          <>
+            <a href={RELEASES} className="landing-button landing-secondary">
+              <AppleLogo weight="fill" aria-hidden="true" />
+              Download for Mac
+            </a>
+            <span className="landing-also">
+              <a href={RELEASES}>Windows</a>
+              <span aria-hidden="true"> · </span>
+              <a href={RELEASES}>Linux</a>
+            </span>
+          </>
+        ) : (
+          <a href={REPO} className="landing-button landing-secondary">
+            <GithubLogo weight="fill" aria-hidden="true" />
+            View on GitHub
+          </a>
+        )}
       </div>
       <figure className="keys-stage" ref={stage}>
         <div className="keys-grid" aria-hidden="true" />
         <span className="keys-ring" aria-hidden="true" />
-        <div className="keys-editor" inert>
+        <div className="keys-editor" inert data-fading={fading ? "" : undefined}>
           <Editor store={demo.store} topBar={false} followFocus={false} viewBounds={bounds} />
         </div>
         <div className="keys-row" aria-hidden="true">
-          {KEYS.map((key) => (
-            <kbd key={key} data-active={current?.key === key ? "" : undefined}>
-              {key}
-            </kbd>
-          ))}
+          {KEYS.map((key) => {
+            const active = step?.key === key
+            return (
+              <kbd key={active ? `${key}-${index}` : key} data-active={active ? "" : undefined}>
+                {key}
+              </kbd>
+            )
+          })}
         </div>
-        <figcaption className="keys-caption">{current?.caption ?? "Start with one idea"}</figcaption>
+        <figcaption className="keys-caption">{caption}</figcaption>
         <Button className="keys-play" aria-label={playing ? "Pause demo" : "Play demo"} onClick={toggle}>
           {playing ? <Pause weight="fill" aria-hidden="true" /> : <Play weight="fill" aria-hidden="true" />}
         </Button>
@@ -158,9 +190,9 @@ function Hero() {
 }
 
 const PRINCIPLES: { icon: Icon; title: string; text: string }[] = [
-  { icon: Keyboard, title: "One key per move", text: "Tab, Enter and the arrows do it all." },
+  { icon: Keyboard, title: "One key per move", text: "" },
   { icon: FloppyDisk, title: "It saves itself", text: "Maps stay in your browser or on your disk." },
-  { icon: GithubLogo, title: "Free and open", text: "MIT licensed. Fork it, change it, ship it." },
+  { icon: GithubLogo, title: "Free and open", text: "MIT licensed." },
 ]
 
 function Principles() {
@@ -170,7 +202,7 @@ function Principles() {
         <div key={title} className="landing-principle">
           <IconComponent weight="fill" aria-hidden="true" />
           <h2>{title}</h2>
-          <p>{text}</p>
+          {text && <p>{text}</p>}
         </div>
       ))}
     </section>
@@ -197,7 +229,7 @@ function Desktop() {
             {label}
           </a>
         ))}
-        <p className="landing-note">Not signed yet: on a Mac, right-click the app and choose Open.</p>
+        <p className="landing-note">Unsigned for now. On a Mac, allow it in Privacy &amp; Security.</p>
       </div>
     </section>
   )
@@ -242,7 +274,7 @@ function Landing() {
       <main>
         <Hero />
         <Principles />
-        <Desktop />
+        {DESKTOP_RELEASED && <Desktop />}
         <Closing />
       </main>
       <Footer />
