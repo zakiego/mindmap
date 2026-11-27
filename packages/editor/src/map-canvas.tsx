@@ -1,6 +1,6 @@
 "use client"
 
-import { bindDrag, dragThreshold } from "@ui-sdk/core"
+import { bindDrag } from "@ui-sdk/core"
 import { Menu, MenuContent, MenuContextTrigger, MenuItem, MenuSeparator } from "@ui-sdk/react/menu"
 import { type PointerEvent as ReactPointerEvent, type Ref, useEffect, useMemo, useRef, useState } from "react"
 import { useStore } from "zustand"
@@ -14,6 +14,9 @@ import type { Look, MindMap, NodeId, Point } from "./model/types"
 import { NodeEditor } from "./node-editor"
 import type { MindmapAction } from "./tree/mindmap"
 import { MindmapNode, MindmapTree, type MindmapTreeApi } from "./tree/tree-react"
+
+const DRAG_THRESHOLD = 6
+const CAN_MORPH_EDGES = typeof CSS !== "undefined" && CSS.supports("d", 'path("M 0 0")')
 
 type Sizes = Record<NodeId, Size>
 type Drag = { id: NodeId; delta: Point; target: NodeId | null }
@@ -102,6 +105,9 @@ function MapCanvas({
   const { sizes, observer } = useNodeSizes()
   const [drag, setDrag] = useState<Drag | null>(null)
   const dragRef = useRef<Drag | null>(null)
+  const [settling, setSettling] = useState(false)
+  const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(settleTimer.current), [])
 
   const edgeAnchor = look === "outline" ? "bottom" : "middle"
   const shown = useMemo(() => withDragOffset(map, drag), [map, drag])
@@ -148,7 +154,11 @@ function MapCanvas({
     const start = canvas.toCanvas(event.clientX, event.clientY)
     const exclude = (other: NodeId) => isInSubtree(store.getState().map, id, other)
     bindDrag(event.currentTarget, event.nativeEvent, {
-      threshold: dragThreshold,
+      threshold: DRAG_THRESHOLD,
+      onStart: () => {
+        clearTimeout(settleTimer.current)
+        setSettling(false)
+      },
       cancelOnEscape: true,
       onMove: ({ x, y }) => {
         const point = canvas.toCanvas(x, y)
@@ -164,7 +174,13 @@ function MapCanvas({
         const last = dragRef.current
         dragRef.current = null
         setDrag(null)
-        if (canceled || !last) return
+        if (!last) return
+        clearTimeout(settleTimer.current)
+        if (CAN_MORPH_EDGES) {
+          setSettling(true)
+          settleTimer.current = setTimeout(() => setSettling(false), 260)
+        }
+        if (canceled) return
         const current = store.getState()
         if (last.target) {
           const target = current.map.nodes[last.target]!
@@ -210,6 +226,7 @@ function MapCanvas({
                 selected={selectedId}
                 rectOf={rectOf}
                 apiRef={treeRef}
+                data-settling={settling ? "" : undefined}
                 onSelectNode={(key) => store.getState().select(key)}
                 onAction={(action, key) => performAction(store, action, key)}
                 onType={(key, text) => store.getState().setEditing(key, text)}
@@ -274,7 +291,7 @@ function MapCanvas({
           </CanvasPane>
         </CanvasRoot>
       </MenuContextTrigger>
-      <MenuContent finalFocus={() => treeRef.current?.nodeElement(store.getState().selectedId) ?? undefined}>
+      <MenuContent data-context-menu="" finalFocus={() => treeRef.current?.nodeElement(store.getState().selectedId) ?? undefined}>
         {MENU.map((group, index) => (
           <MenuGroupItems key={group[0]!.action} group={group} available={available} separator={index > 0} />
         ))}
