@@ -1,7 +1,37 @@
-import { render, screen } from "@testing-library/react"
+import { act, render, screen } from "@testing-library/react"
+import { addChild } from "./model/commands"
+import { createMap } from "./model/map"
+import { createEditorStore } from "./model/store"
 import { Editor } from "./editor"
 
-test("renders the editor landmark", () => {
-  render(<Editor />)
-  expect(screen.getByRole("main", { name: "Mindmap editor" })).toBeInTheDocument()
+function setup() {
+  const map = createMap("Trip", "Japan")
+  const store = createEditorStore(map)
+  store.getState().dispatch(addChild(store.getState().map, map.rootId, "Tokyo"))
+  store.getState().dispatch(addChild(store.getState().map, map.rootId, "Kyoto"))
+  return { store, map }
+}
+
+test("renders every node and one edge per child", () => {
+  const { store } = setup()
+  const { container } = render(<Editor store={store} />)
+  expect(screen.getByText("Japan")).toBeInTheDocument()
+  expect(screen.getByText("Tokyo")).toBeInTheDocument()
+  expect(screen.getByText("Kyoto")).toBeInTheDocument()
+  expect(container.querySelectorAll('[data-slot="mindmap-edges"] path')).toHaveLength(2)
+})
+
+test("the canvas is named after the map and takes focus", () => {
+  const { store } = setup()
+  render(<Editor store={store} />)
+  const canvas = screen.getByLabelText("Trip")
+  expect(canvas).toHaveAttribute("tabindex", "0")
+  expect(canvas).toHaveAttribute("data-slot", "mindmap-canvas")
+})
+
+test("re-renders when the store changes", () => {
+  const { store, map } = setup()
+  render(<Editor store={store} />)
+  act(() => store.getState().dispatch(addChild(store.getState().map, map.rootId, "Osaka")))
+  expect(screen.getByText("Osaka")).toBeInTheDocument()
 })
