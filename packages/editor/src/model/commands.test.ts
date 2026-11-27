@@ -5,6 +5,9 @@ import {
   type Command,
   deleteNode,
   editText,
+  indent,
+  moveAmongSiblings,
+  outdent,
   moveNode,
   reparent,
   revertCommand,
@@ -169,5 +172,30 @@ describe("toggleCollapse", () => {
   test("returns null on a leaf", () => {
     const { map, bId } = sample()
     expect(toggleCollapse(map, bId)).toBeNull()
+  })
+})
+
+describe("moving with the keyboard", () => {
+  test("moveAmongSiblings swaps with the neighbor and stops at the ends", () => {
+    const { map, root, aId, bId } = sample()
+    const down = run(map, moveAmongSiblings(map, aId, 1))
+    expect(getNode(down, root).childIds).toEqual([bId, aId])
+    expect(moveAmongSiblings(map, aId, -1)).toBeNull()
+    expect(moveAmongSiblings(map, bId, 1)).toBeNull()
+    expect(moveAmongSiblings(map, root, 1)).toBeNull()
+  })
+
+  test("indent makes the node the last child of its previous sibling", () => {
+    const { map, aId, bId, a1Id } = sample()
+    const after = run(map, indent(map, bId))
+    expect(getNode(after, aId).childIds).toEqual([a1Id, bId])
+    expect(indent(map, aId)).toBeNull()
+  })
+
+  test("outdent moves the node right after its parent", () => {
+    const { map, root, aId, bId, a1Id } = sample()
+    const after = run(map, outdent(map, a1Id))
+    expect(getNode(after, root).childIds).toEqual([aId, a1Id, bId])
+    expect(outdent(map, aId)).toBeNull()
   })
 })

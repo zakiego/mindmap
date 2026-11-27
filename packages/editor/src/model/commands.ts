@@ -220,3 +220,30 @@ export {
   toggleCollapse,
 }
 export type { Command }
+
+function moveAmongSiblings(map: MindMap, id: NodeId, by: -1 | 1): Command | null {
+  const parentId = getNode(map, id).parentId
+  if (parentId === null) return null
+  const index = getNode(map, parentId).childIds.indexOf(id) + by
+  if (index < 0) return null
+  return reparent(map, id, parentId, index)
+}
+
+function indent(map: MindMap, id: NodeId): Command | null {
+  const parentId = getNode(map, id).parentId
+  if (parentId === null) return null
+  const siblings = getNode(map, parentId).childIds
+  const previous = siblings[siblings.indexOf(id) - 1]
+  return previous ? reparent(map, id, previous) : null
+}
+
+function outdent(map: MindMap, id: NodeId): Command | null {
+  const parentId = getNode(map, id).parentId
+  if (parentId === null) return null
+  const grandparentId = getNode(map, parentId).parentId
+  if (grandparentId === null) return null
+  const index = getNode(map, grandparentId).childIds.indexOf(parentId) + 1
+  return reparent(map, id, grandparentId, index)
+}
+
+export { indent, moveAmongSiblings, outdent }
