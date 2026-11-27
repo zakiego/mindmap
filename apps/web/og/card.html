@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="../node_modules/@fontsource-variable/inter/index.css" />
+    <style>
+      html, body { margin: 0; }
+      body {
+        width: 1200px; height: 630px; overflow: hidden; position: relative;
+        background: #fbfbfb; color: #0a0a0a;
+        font-family: "Inter Variable", system-ui, sans-serif; font-feature-settings: "calt", "cv02", "cv03", "cv04";
+      }
+      .dots { position: absolute; inset: 0; background-image: radial-gradient(#d4d4d4 1.4px, transparent 1.4px); background-size: 22px 22px; mask-image: radial-gradient(ellipse at 78% 55%, #000 25%, transparent 70%); }
+      .copy { position: absolute; left: 80px; top: 88px; width: 600px; }
+      .brand { display: flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 590; letter-spacing: -0.012em; }
+      .brand svg { width: 40px; height: 40px; }
+      h1 { margin: 64px 0 0; font-size: 72px; line-height: 1.04; font-weight: 510; letter-spacing: -0.022em; }
+      p { margin: 28px 0 0; font-size: 32px; line-height: 1.35; color: #525252; }
+      .domain { position: absolute; left: 80px; bottom: 72px; font-size: 26px; color: #737373; }
+      .map { position: absolute; right: 64px; top: 150px; width: 470px; height: 330px; }
+      .node { position: absolute; transform: translate(-50%, -50%); padding: 12px 20px; border-radius: 999px; font-size: 24px; font-weight: 600; white-space: nowrap; }
+      .root { padding: 18px 26px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1.5px rgb(0 0 0 / .1), 0 6px 20px rgb(0 0 0 / .06); font-size: 28px; }
+      .keys { position: absolute; right: 80px; bottom: 72px; display: flex; gap: 10px; }
+      kbd { min-width: 52px; height: 52px; padding: 0 16px; display: grid; place-items: center; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1.5px rgb(0 0 0 / .1), 0 3px 0 #e5e5e5; font: 500 22px/1 "Inter Variable", system-ui; color: #525252; box-sizing: border-box; }
+      kbd.on { color: #0a0a0a; box-shadow: 0 0 0 2px #056dff, 0 0 0 6px rgb(5 109 255 / .16); }
+    </style>
+  </head>
+  <body>
+    <div class="dots"></div>
+    <div class="copy">
+      <div class="brand">
+        <svg viewBox="0 0 24 24"><path d="M8 12c3 0 3-6 7-6M8 12c3 0 3 6 7 6" fill="none" stroke="#0a0a0a" stroke-width="1.8" stroke-linecap="round" /><rect x="2" y="9" width="7" height="6" rx="3" /><circle cx="18" cy="6" r="3" /><circle cx="18" cy="18" r="3" /></svg>
+        Mindmap
+      </div>
+      <h1>A mindmap you build with your keyboard</h1>
+      <p>Free and open source</p>
+    </div>
+    <svg class="map" viewBox="0 0 470 330" fill="none" stroke-linecap="round">
+      <path d="M212 165 C 252 165, 250 70, 292 70" stroke="#4290f0" stroke-width="7" />
+      <path d="M212 165 L 292 165" stroke="#e8649d" stroke-width="7" />
+      <path d="M212 165 C 252 165, 250 260, 292 260" stroke="#50c3b6" stroke-width="7" />
+      <path d="M108 165 L 66 165" stroke="#d37536" stroke-width="7" />
+    </svg>
+    <div class="node root" style="left: 825px; top: 315px;">Trip</div>
+    <div class="node" style="left: 1010px; top: 220px; background: #e7f0fd; box-shadow: inset 0 0 0 1.5px #a9c8f5;">Tokyo</div>
+    <div class="node" style="left: 1010px; top: 315px; background: #fbe8f0; box-shadow: inset 0 0 0 1.5px #f0b1cc;">Kyoto</div>
+    <div class="node" style="left: 1010px; top: 410px; background: #e6f6f4; box-shadow: inset 0 0 0 1.5px #a5ddd6;">Osaka</div>
+    <div class="node" style="left: 672px; top: 315px; background: #f8ece3; box-shadow: inset 0 0 0 1.5px #e6bb9b;">Budget</div>
+    <div class="domain">mindmap.zakiego.com</div>
+    <div class="keys"><kbd class="on">Tab</kbd><kbd>Enter</kbd><kbd>Space</kbd></div>
+  </body>
+</html>

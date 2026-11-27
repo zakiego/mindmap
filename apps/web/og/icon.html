@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <style>
+      html, body { margin: 0; background: transparent; }
+      body { width: 100vw; height: 100vh; display: grid; place-items: center; }
+      .tile { width: var(--tile, 100%); height: var(--tile, 100%); display: grid; place-items: center; background: #0a0a0a; border-radius: var(--radius, 0); }
+      svg { width: 62%; height: 62%; }
+    </style>
+  </head>
+  <body>
+    <div class="tile">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 12c3 0 3-6 7-6M8 12c3 0 3 6 7 6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
+        <rect x="2" y="9" width="7" height="6" rx="3" fill="#fff" />
+        <circle cx="18" cy="6" r="3" fill="#fff" />
+        <circle cx="18" cy="18" r="3" fill="#fff" />
+      </svg>
+    </div>
+    <script>
+      const p = new URLSearchParams(location.search)
+      if (p.get("tile")) document.documentElement.style.setProperty("--tile", p.get("tile"))
+      if (p.get("radius")) document.documentElement.style.setProperty("--radius", p.get("radius"))
+    </script>
+  </body>
+</html>
