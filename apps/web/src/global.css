@@ -1,0 +1,13 @@
+@layer ui-sdk;
+
+@import "@mindmap/editor/tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--canvas);
+  color: var(--text-default);
+  font: 14px/1.5 var(--font-sans);
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
