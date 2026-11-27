@@ -12,3 +12,4 @@
 ## Decisions
 
 - 2026-11-28, editor node and edge look. Variants: Cards (every node a ringed card, neutral edges), Outline (no containers, text sits on the branch line), Branches (one muted hue per top-level branch, edges taper with depth). Kept Branches as the default, in the light theme. Cards and Outline stay as looks a user can pick per map. Reason: "Default branches light, but of course we do have several templates later user can pick".
+- 2026-11-28, landing hero. Variants: Stage (headline over a large framed app window with the top bar), Try it (split layout with a live card you can type in), Keys (centered headline, the map builds over a dot grid while keycaps light up with a one-line caption). Kept Keys.

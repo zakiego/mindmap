@@ -1,0 +1,449 @@
+.landing {
+  --landing-width: 1200px;
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--text-default);
+  overflow-x: clip;
+}
+
+.landing a {
+  color: inherit;
+}
+
+.landing-header,
+.landing-hero,
+.landing-principles,
+.landing-desktop,
+.landing-closing,
+.landing-footer {
+  max-width: var(--landing-width);
+  margin: 0 auto;
+  padding-inline: 24px;
+}
+
+.landing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding-top: env(safe-area-inset-top);
+}
+
+.landing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 590;
+  letter-spacing: -0.012em;
+  text-decoration: none;
+}
+
+.landing-mark {
+  width: 20px;
+  height: 20px;
+}
+
+.landing-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.landing-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 510;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.landing-button:active {
+  transform: scale(0.97);
+}
+
+.landing-button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.landing .landing-primary {
+  background: var(--text-strong);
+  color: var(--canvas);
+}
+
+.landing .landing-secondary {
+  background: var(--base);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px #0000000d;
+  color: var(--text-strong);
+}
+
+.landing .landing-ghost {
+  background: transparent;
+  color: var(--text-label);
+}
+
+.landing .landing-large {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 16px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .landing .landing-primary:hover {
+    filter: brightness(1.25);
+  }
+
+  .landing .landing-secondary:hover,
+  .landing .landing-ghost:hover {
+    background: var(--tint);
+    color: var(--text-strong);
+  }
+}
+
+.landing :is(a, button):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.landing-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 72px;
+  padding-bottom: 32px;
+  text-align: center;
+}
+
+.landing-title {
+  max-width: 16ch;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: clamp(38px, 6vw, 64px);
+  line-height: 1.04;
+  font-weight: 510;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-title-group {
+    display: inline-block;
+    animation: landing-title-in 1000ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  }
+}
+
+@keyframes landing-title-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(20%);
+  }
+}
+
+.landing-lead {
+  max-width: 52ch;
+  margin: 20px 0 0;
+  color: var(--text-label);
+  font-size: 17px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 28px;
+}
+
+.landing-also {
+  color: var(--text-subtle);
+  font-size: 13px;
+}
+
+.landing-also a,
+.landing-footer a {
+  color: var(--text-label);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--text-label) 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.keys-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(420px, 50vw, 560px);
+  margin: 48px 0 0;
+}
+
+.keys-grid {
+  position: absolute;
+  inset: -40px;
+  background-image: radial-gradient(color-mix(in oklch, var(--text-subtle) 35%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 72%);
+  pointer-events: none;
+}
+
+.keys-ring {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: min(560px, 80%);
+  aspect-ratio: 1;
+  border: 1px dashed var(--hairline);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.keys-editor {
+  position: absolute;
+  inset: 0 0 96px;
+}
+
+.keys-editor [data-slot="mindmap-editor"],
+.keys-editor [data-slot="mindmap-canvas"] {
+  background: transparent;
+}
+
+.keys-row {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+
+.keys-row kbd {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow: 0 0 0 1px var(--line), 0 2px 0 var(--fill);
+  color: var(--text-label);
+  font: 500 13px/1 var(--font-sans);
+  transition:
+    transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 120ms ease;
+}
+
+.keys-row kbd[data-active] {
+  color: var(--text-strong);
+  box-shadow: 0 0 0 1px var(--focus), 0 0 0 4px color-mix(in oklch, var(--focus) 18%, transparent);
+  transform: translateY(2px);
+}
+
+.keys-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  color: var(--text-subtle);
+  font-size: 13px;
+}
+
+.keys-play {
+  position: absolute;
+  right: 0;
+  bottom: 40px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--base);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px #0000000d;
+  color: var(--text-label);
+  cursor: pointer;
+}
+
+.keys-play svg {
+  width: 12px;
+  height: 12px;
+}
+
+.landing-principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 96px;
+}
+
+.landing-principle {
+  padding: 8px 32px;
+  border-inline-start: 1px solid var(--hairline);
+}
+
+.landing-principle:first-child {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+}
+
+.landing-principle svg {
+  width: 20px;
+  height: 20px;
+  color: var(--text-subtle);
+}
+
+.landing-principle h2 {
+  margin: 16px 0 6px;
+  color: var(--text-strong);
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 590;
+}
+
+.landing-principle p {
+  margin: 0;
+  color: var(--text-label);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.landing-desktop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  margin-top: 128px;
+  padding-top: 64px;
+  border-top: 1px solid var(--hairline);
+}
+
+.landing-desktop h2,
+.landing-closing h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.1;
+  font-weight: 510;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.landing-desktop p {
+  margin: 12px 0 0;
+  color: var(--text-label);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.landing-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.landing-downloads .landing-note {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  color: var(--text-subtle);
+  font-size: 13px;
+  text-align: end;
+}
+
+.landing-closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 160px;
+  text-align: center;
+}
+
+.landing-closing h2 {
+  font-size: clamp(32px, 5vw, 56px);
+}
+
+.landing-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 160px;
+  padding-top: 32px;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--hairline);
+  color: var(--text-subtle);
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .landing-principles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    margin-top: 64px;
+  }
+
+  .landing-principle,
+  .landing-principle:first-child {
+    padding: 0;
+    border: 0;
+  }
+
+  .landing-desktop {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 96px;
+  }
+
+  .landing-downloads {
+    justify-content: flex-start;
+  }
+
+  .landing-downloads .landing-note {
+    text-align: start;
+  }
+
+  .landing-closing,
+  .landing-footer {
+    margin-top: 112px;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-hero {
+    padding-top: 40px;
+  }
+
+  .keys-row kbd {
+    min-width: 30px;
+    height: 32px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+
+  .keys-play {
+    bottom: 0;
+  }
+
+  .landing-nav .landing-ghost {
+    padding: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-button,
+  .keys-row kbd {
+    transition: none;
+  }
+}

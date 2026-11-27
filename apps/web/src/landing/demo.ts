@@ -4,7 +4,6 @@ import {
   type Bounds,
   computeLayout,
   createEditorStore,
-  createMap,
   type EditorStore,
   type MindMap,
   toggleCollapse,
@@ -48,7 +47,13 @@ const STEPS: Step[] = [
 ]
 
 function startMap(): MindMap {
-  return createMap("Trip to Japan", "Trip to Japan")
+  return {
+    id: "demo",
+    title: "Trip to Japan",
+    rootId: "trip",
+    nodes: { trip: { id: "trip", parentId: null, childIds: [], text: "Trip to Japan", collapsed: false } },
+    updatedAt: 0,
+  }
 }
 
 function finalBounds(): Bounds {
