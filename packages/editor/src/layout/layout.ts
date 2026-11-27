@@ -34,9 +34,13 @@ const H_GAP = 56
 const V_GAP = 12
 const DEFAULT_SIZE: Size = { width: 120, height: 36 }
 
-function splitRootChildren(childIds: NodeId[]): { right: NodeId[]; left: NodeId[] } {
+function splitRootChildren(map: MindMap, childIds: NodeId[]): { right: NodeId[]; left: NodeId[] } {
   const cut = Math.ceil(childIds.length / 2)
-  return { right: childIds.slice(0, cut), left: childIds.slice(cut) }
+  const sideOf = (id: NodeId, index: number) => map.nodes[id]?.side ?? (index < cut ? "right" : "left")
+  return {
+    right: childIds.filter((id, index) => sideOf(id, index) === "right"),
+    left: childIds.filter((id, index) => sideOf(id, index) === "left"),
+  }
 }
 
 function computeLayout(
@@ -84,7 +88,7 @@ function computeLayout(
     const anchorX = side === "right" ? parent.x + parent.width + H_GAP - shift.x : parent.x - H_GAP - shift.x
     for (const id of ids) {
       const h = subtreeHeight(id)
-      const branch = parent.depth === 0 ? rootChildren.indexOf(id) : parent.branch
+      const branch = parent.depth === 0 ? (map.nodes[id]!.branch ?? rootChildren.indexOf(id)) : parent.branch
       const { box, total } = place(id, side, parent.depth + 1, branch, anchorX, top + h / 2, shift)
       edges.push({ from: parent.id, to: id, d: edgePath(parent, box, anchor) })
       placeChildren(box, visibleChildren(id), side, total)
@@ -94,7 +98,7 @@ function computeLayout(
 
   const rootChildren = visibleChildren(map.rootId)
   const { box: root, total } = place(map.rootId, "root", 0, -1, 0, 0, { x: 0, y: 0 })
-  const { right, left } = splitRootChildren(rootChildren)
+  const { right, left } = splitRootChildren(map, rootChildren)
   placeChildren(root, right, "right", total)
   placeChildren(root, left, "left", total)
 

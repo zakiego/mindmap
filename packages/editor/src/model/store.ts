@@ -4,7 +4,7 @@ import { createHistory, execute, type History, redo, undo } from "./history"
 import type { Look, MindMap, NodeId } from "./types"
 
 type EditorState = History & {
-  selectedId: NodeId
+  selectedId: NodeId | null
   editingId: NodeId | null
   editSeed: string | null
   dispatch: (command: Command | null, options?: { mergeKey?: string }) => void
@@ -13,7 +13,7 @@ type EditorState = History & {
   load: (map: MindMap) => void
   rename: (title: string) => void
   setLook: (look: Look) => void
-  select: (id: NodeId) => void
+  select: (id: NodeId | null) => void
   setEditing: (id: NodeId | null, seed?: string) => void
 }
 
@@ -68,7 +68,7 @@ function createEditorStore(initial: MindMap) {
     rename: (title) => set({ map: { ...get().map, title, updatedAt: Date.now() } }),
     setLook: (look) => set({ map: { ...get().map, look, updatedAt: Date.now() } }),
     select: (id) => {
-      if (get().map.nodes[id]) set({ selectedId: id })
+      if (id === null || get().map.nodes[id]) set({ selectedId: id })
     },
     setEditing: (id, seed) => set({ editingId: id, editSeed: seed ?? null }),
   }))

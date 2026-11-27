@@ -25,13 +25,15 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 function readNode(id: string, value: unknown): MindNode {
   if (!isObject(value)) fail(`Node ${id} is not an object`)
-  const { parentId, childIds, text, collapsed, offset } = value
+  const { parentId, childIds, text, collapsed, offset, branch, side } = value
   if (value.id !== id) fail(`Node ${id} has a mismatched id`)
   if (parentId !== null && typeof parentId !== "string") fail(`Node ${id} has a bad parentId`)
   if (!Array.isArray(childIds) || !childIds.every((c) => typeof c === "string"))
     fail(`Node ${id} has bad childIds`)
   if (typeof text !== "string") fail(`Node ${id} has no text`)
   const node: MindNode = { id, parentId, childIds, text, collapsed: collapsed === true }
+  if (typeof branch === "number" && Number.isInteger(branch) && branch >= 0) node.branch = branch
+  if (side === "left" || side === "right") node.side = side
   if (offset !== undefined) {
     if (!isObject(offset) || typeof offset.x !== "number" || typeof offset.y !== "number")
       fail(`Node ${id} has a bad offset`)

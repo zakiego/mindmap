@@ -27,12 +27,12 @@ test("delete selects the next sibling, then the parent", () => {
   const s = store.getState
   s().dispatch(addChild(s().map, root, "A"))
   const a = s().selectedId
-  s().dispatch(addSibling(s().map, a, "B"))
+  s().dispatch(addSibling(s().map, a!, "B"))
   const b = s().selectedId
 
-  s().dispatch(deleteNode(s().map, a))
+  s().dispatch(deleteNode(s().map, a!))
   expect(s().selectedId).toBe(b)
-  s().dispatch(deleteNode(s().map, b))
+  s().dispatch(deleteNode(s().map, b!))
   expect(s().selectedId).toBe(root)
 
   s().undo()

@@ -1,5 +1,7 @@
 import { createId, getNode, isInSubtree, subtreeIds } from "./map"
-import type { MindMap, MindNode, NodeId, Point } from "./types"
+import type { MindMap, MindNode, NodeId, Point, Side } from "./types"
+
+type Placement = { branch?: number; side?: Side }
 
 type InsertCommand = {
   type: "addChild" | "addSibling"
@@ -23,11 +25,29 @@ type Command =
       toIndex: number
       toParentWasCollapsed: boolean
       fromOffset: Point | undefined
+      from: Placement
+      to: Placement
     }
   | { type: "toggleCollapse"; id: NodeId }
 
-function newNode(parentId: NodeId, text: string): MindNode {
-  return { id: createId(), parentId, childIds: [], text, collapsed: false }
+const BRANCHES = 6
+
+function placementUnder(map: MindMap, parentId: NodeId, exclude?: NodeId): Placement {
+  if (parentId !== map.rootId) return {}
+  const siblings = getNode(map, parentId)
+    .childIds.filter((id) => id !== exclude)
+    .map((id) => getNode(map, id))
+  const used = new Set(siblings.map((node) => node.branch))
+  let branch = 0
+  while (used.has(branch) && branch < BRANCHES) branch++
+  if (branch === BRANCHES) branch = siblings.length % BRANCHES
+  const sides = siblings.map((node, index) => node.side ?? (index < Math.ceil(siblings.length / 2) ? "right" : "left"))
+  const right = sides.filter((side) => side === "right").length
+  return { branch, side: right <= sides.length - right ? "right" : "left" }
+}
+
+function newNode(map: MindMap, parentId: NodeId, text: string): MindNode {
+  return { id: createId(), parentId, childIds: [], text, collapsed: false, ...placementUnder(map, parentId) }
 }
 
 function addChild(map: MindMap, parentId: NodeId, text = ""): Command {
@@ -36,7 +56,7 @@ function addChild(map: MindMap, parentId: NodeId, text = ""): Command {
     type: "addChild",
     parentId,
     index: parent.childIds.length,
-    node: newNode(parentId, text),
+    node: newNode(map, parentId, text),
     parentWasCollapsed: parent.collapsed,
   }
 }
@@ -49,7 +69,7 @@ function addSibling(map: MindMap, id: NodeId, text = ""): Command {
     type: "addSibling",
     parentId: parent.id,
     index: parent.childIds.indexOf(id) + 1,
-    node: newNode(parent.id, text),
+    node: newNode(map, parent.id, text),
     parentWasCollapsed: parent.collapsed,
   }
 }
@@ -96,6 +116,8 @@ function reparent(map: MindMap, id: NodeId, toParentId: NodeId, toIndex?: number
     toIndex: index,
     toParentWasCollapsed: target.collapsed,
     fromOffset: node.offset,
+    from: { branch: node.branch, side: node.side },
+    to: toParentId === map.rootId ? placementUnder(map, toParentId, id) : { branch: node.branch, side: node.side },
   }
 }
 
@@ -150,7 +172,7 @@ function applyCommand(map: MindMap, command: Command): MindMap {
         childIds: insertAt(to.childIds, command.toIndex, command.id),
         collapsed: false,
       })
-      patch(nodes, command.id, { parentId: command.toParentId, offset: undefined })
+      patch(nodes, command.id, { parentId: command.toParentId, offset: undefined, ...command.to })
       break
     }
     case "toggleCollapse":
@@ -198,6 +220,8 @@ function revertCommand(map: MindMap, command: Command): MindMap {
       patch(nodes, command.id, {
         parentId: command.fromParentId,
         offset: command.fromOffset,
+        branch: command.from.branch,
+        side: command.from.side,
       })
       break
     }

@@ -9,7 +9,11 @@ type MindNode = {
   text: string
   collapsed: boolean
   offset?: Point
+  branch?: number
+  side?: Side
 }
+
+type Side = "left" | "right"
 
 type Look = "branches" | "cards" | "outline"
 
@@ -28,4 +32,4 @@ type MapSummary = {
   updatedAt: number
 }
 
-export type { Look, MapSummary, MindMap, MindNode, NodeId, Point }
+export type { Look, MapSummary, MindMap, MindNode, NodeId, Point, Side }

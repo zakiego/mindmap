@@ -199,3 +199,15 @@ describe("moving with the keyboard", () => {
     expect(outdent(map, aId)).toBeNull()
   })
 })
+
+describe("branch placement", () => {
+  test("reparenting onto the root assigns a free branch and undo restores the old one", () => {
+    const { map, root, a1Id } = sample()
+    const command = reparent(map, a1Id, root)
+    const after = run(map, command)
+    const placed = getNode(after, a1Id)
+    expect(placed.side).toBeDefined()
+    expect(placed.branch).not.toBe(getNode(after, getNode(after, root).childIds[0]!).branch)
+    expect(nodesOf(revertCommand(after, command!))).toEqual(nodesOf(map))
+  })
+})

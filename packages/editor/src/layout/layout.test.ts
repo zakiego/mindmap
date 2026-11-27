@@ -21,12 +21,34 @@ test("centers the root on the origin", () => {
   expect(root.y + root.height / 2).toBe(0)
 })
 
-test("splits root children right then left", () => {
+test("new root children balance the two sides", () => {
   const base = createMap()
   const { map, ids } = withChildren(base, base.rootId, 5)
   const { boxes } = computeLayout(map)
-  expect(ids.slice(0, 3).map((id) => boxes[id]!.side)).toEqual(["right", "right", "right"])
-  expect(ids.slice(3).map((id) => boxes[id]!.side)).toEqual(["left", "left"])
+  expect(ids.map((id) => boxes[id]!.side)).toEqual(["right", "left", "right", "left", "right"])
+})
+
+test("adding a branch keeps every existing branch's side and color", () => {
+  const base = createMap()
+  const first = withChildren(base, base.rootId, 4)
+  const before = computeLayout(first.map).boxes
+  const second = withChildren(first.map, base.rootId, 1)
+  const after = computeLayout(second.map).boxes
+  for (const id of first.ids) {
+    expect(after[id]!.side).toBe(before[id]!.side)
+    expect(after[id]!.branch).toBe(before[id]!.branch)
+  }
+})
+
+test("maps saved without placement still split by position", () => {
+  const base = createMap()
+  const { map, ids } = withChildren(base, base.rootId, 3)
+  for (const id of ids) {
+    delete map.nodes[id]!.side
+    delete map.nodes[id]!.branch
+  }
+  const { boxes } = computeLayout(map)
+  expect(ids.map((id) => boxes[id]!.side)).toEqual(["right", "right", "left"])
 })
 
 test("children sit one gap away from the parent and don't overlap", () => {
@@ -34,7 +56,7 @@ test("children sit one gap away from the parent and don't overlap", () => {
   const { map, ids } = withChildren(base, base.rootId, 4)
   const { boxes } = computeLayout(map)
   const root = boxes[base.rootId]!
-  const right = ids.slice(0, 2).map((id) => boxes[id]!)
+  const right = ids.map((id) => boxes[id]!).filter((box) => box.side === "right")
   for (const box of right) expect(box.x).toBe(root.x + root.width + H_GAP)
   expect(right[1]!.y).toBeGreaterThanOrEqual(right[0]!.y + DEFAULT_SIZE.height)
 })
@@ -110,8 +132,8 @@ test("every node knows which top-level branch it belongs to", () => {
   const second = withChildren(first.map, first.ids[2]!, 1)
   const { boxes } = computeLayout(second.map)
   expect(boxes[base.rootId]!.branch).toBe(-1)
-  expect(first.ids.map((id) => boxes[id]!.branch)).toEqual([0, 1, 2])
-  expect(boxes[second.ids[0]!]!.branch).toBe(2)
+  expect(new Set(first.ids.map((id) => boxes[id]!.branch)).size).toBe(3)
+  expect(boxes[second.ids[0]!]!.branch).toBe(boxes[first.ids[2]!]!.branch)
 })
 
 test("bottom anchors run edges into the node's bottom edge", () => {
