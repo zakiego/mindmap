@@ -61,3 +61,10 @@ test("rename changes the title outside the undo stack", () => {
   expect(store.getState().map.title).toBe("Renamed")
   expect(store.getState().past).toHaveLength(0)
 })
+
+test("setLook changes the look outside the undo stack", () => {
+  const { store } = setup()
+  store.getState().setLook("cards")
+  expect(store.getState().map.look).toBe("cards")
+  expect(store.getState().past).toHaveLength(0)
+})

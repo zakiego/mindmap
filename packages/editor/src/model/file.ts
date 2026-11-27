@@ -1,4 +1,6 @@
-import type { MindMap, MindNode } from "./types"
+import type { Look, MindMap, MindNode } from "./types"
+
+const LOOKS: readonly Look[] = ["branches", "cards", "outline"]
 
 const FILE_VERSION = 1
 
@@ -40,7 +42,7 @@ function readNode(id: string, value: unknown): MindNode {
 
 function validateMap(value: unknown): MindMap {
   if (!isObject(value)) fail("Map is not an object")
-  const { id, title, rootId, nodes, updatedAt } = value
+  const { id, title, rootId, nodes, updatedAt, look } = value
   if (typeof id !== "string" || typeof title !== "string" || typeof rootId !== "string")
     fail("Map is missing id, title or rootId")
   if (!isObject(nodes)) fail("Map has no nodes")
@@ -66,13 +68,15 @@ function validateMap(value: unknown): MindMap {
   }
   if (seen.size !== Object.keys(read).length) fail("Map has nodes outside the tree")
 
-  return {
+  const map: MindMap = {
     id,
     title,
     rootId,
     nodes: read,
     updatedAt: typeof updatedAt === "number" ? updatedAt : Date.now(),
   }
+  if (LOOKS.includes(look as Look)) map.look = look as Look
+  return map
 }
 
 function parseMap(text: string): MindMap {
@@ -87,5 +91,5 @@ function parseMap(text: string): MindMap {
   return validateMap(data.map)
 }
 
-export { FILE_VERSION, InvalidMapError, parseMap, serializeMap, validateMap }
+export { FILE_VERSION, InvalidMapError, LOOKS, parseMap, serializeMap, validateMap }
 export type { MindmapFile }

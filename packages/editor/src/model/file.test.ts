@@ -64,3 +64,11 @@ test.each(broken)("rejects %s", (_, mutate) => {
 test("rejects text that isn't JSON", () => {
   expect(() => parseMap("not json")).toThrow(InvalidMapError)
 })
+
+test("keeps a known look and drops an unknown one", () => {
+  const map = { ...sample(), look: "outline" as const }
+  expect(parseMap(serializeMap(map)).look).toBe("outline")
+  const file = JSON.parse(serializeMap(map))
+  file.map.look = "neon"
+  expect(parseMap(JSON.stringify(file)).look).toBeUndefined()
+})

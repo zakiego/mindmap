@@ -11,9 +11,12 @@ type MindNode = {
   offset?: Point
 }
 
+type Look = "branches" | "cards" | "outline"
+
 type MindMap = {
   id: string
   title: string
+  look?: Look
   rootId: NodeId
   nodes: Record<NodeId, MindNode>
   updatedAt: number
@@ -25,4 +28,4 @@ type MapSummary = {
   updatedAt: number
 }
 
-export type { MapSummary, MindMap, MindNode, NodeId, Point }
+export type { Look, MapSummary, MindMap, MindNode, NodeId, Point }
