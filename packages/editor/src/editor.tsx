@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useStore } from "zustand"
 import { type CanvasApi, CanvasPane, CanvasRoot, CanvasWorld } from "./canvas/canvas-react"
-import { type Box, computeLayout, type Size } from "./layout/layout"
+import { type Box, computeLayout, type EdgeAnchor, type Size } from "./layout/layout"
 import { subtreeIds } from "./model/map"
 import type { EditorStore } from "./model/store"
 import type { MindNode, NodeId } from "./model/types"
@@ -78,12 +78,15 @@ function NodeView({
   )
 }
 
-function Editor({ store }: { store: EditorStore }) {
+function Editor({ store, edgeAnchor }: { store: EditorStore; edgeAnchor?: EdgeAnchor }) {
   const map = useStore(store, (state) => state.map)
   const selectedId = useStore(store, (state) => state.selectedId)
   const select = useStore(store, (state) => state.select)
   const { sizes, observer } = useNodeSizes()
-  const layout = useMemo(() => computeLayout(map, (id) => sizes[id]), [map, sizes])
+  const layout = useMemo(
+    () => computeLayout(map, (id) => sizes[id], { edgeAnchor }),
+    [map, sizes, edgeAnchor],
+  )
   const canvasRef = useRef<CanvasApi>(null)
 
   const measured = layout.order.every((id) => sizes[id])

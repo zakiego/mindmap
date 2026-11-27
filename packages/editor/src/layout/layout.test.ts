@@ -113,3 +113,11 @@ test("every node knows which top-level branch it belongs to", () => {
   expect(first.ids.map((id) => boxes[id]!.branch)).toEqual([0, 1, 2])
   expect(boxes[second.ids[0]!]!.branch).toBe(2)
 })
+
+test("bottom anchors run edges into the node's bottom edge", () => {
+  const base = createMap()
+  const { map, ids } = withChildren(base, base.rootId, 1)
+  const layout = computeLayout(map, undefined, { edgeAnchor: "bottom" })
+  const child = layout.boxes[ids[0]!]!
+  expect(layout.edges[0]!.d.endsWith(`${child.x} ${child.y + child.height}`)).toBe(true)
+})

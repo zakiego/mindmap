@@ -19,6 +19,10 @@ type Edge = { from: NodeId; to: NodeId; d: string }
 
 type Bounds = { left: number; top: number; right: number; bottom: number }
 
+type EdgeAnchor = "middle" | "bottom"
+
+type LayoutOptions = { edgeAnchor?: EdgeAnchor }
+
 type Layout = {
   boxes: Record<NodeId, Box>
   order: NodeId[]
@@ -35,7 +39,12 @@ function splitRootChildren(childIds: NodeId[]): { right: NodeId[]; left: NodeId[
   return { right: childIds.slice(0, cut), left: childIds.slice(cut) }
 }
 
-function computeLayout(map: MindMap, sizeOf: (id: NodeId) => Size | undefined = () => undefined): Layout {
+function computeLayout(
+  map: MindMap,
+  sizeOf: (id: NodeId) => Size | undefined = () => undefined,
+  options: LayoutOptions = {},
+): Layout {
+  const anchor = options.edgeAnchor ?? "middle"
   const size = (id: NodeId) => sizeOf(id) ?? DEFAULT_SIZE
   const visibleChildren = (id: NodeId) => {
     const node = map.nodes[id]!
@@ -77,7 +86,7 @@ function computeLayout(map: MindMap, sizeOf: (id: NodeId) => Size | undefined = 
       const h = subtreeHeight(id)
       const branch = parent.depth === 0 ? rootChildren.indexOf(id) : parent.branch
       const { box, total } = place(id, side, parent.depth + 1, branch, anchorX, top + h / 2, shift)
-      edges.push({ from: parent.id, to: id, d: edgePath(parent, box) })
+      edges.push({ from: parent.id, to: id, d: edgePath(parent, box, anchor) })
       placeChildren(box, visibleChildren(id), side, total)
       top += h + V_GAP
     }
@@ -92,12 +101,16 @@ function computeLayout(map: MindMap, sizeOf: (id: NodeId) => Size | undefined = 
   return { boxes, order, edges, bounds: boundsOf(Object.values(boxes)) }
 }
 
-function edgePath(parent: Box, child: Box): string {
+function anchorY(box: Box, anchor: EdgeAnchor) {
+  return anchor === "bottom" && box.depth > 0 ? box.y + box.height : box.y + box.height / 2
+}
+
+function edgePath(parent: Box, child: Box, anchor: EdgeAnchor = "middle"): string {
   const toRight = child.x + child.width / 2 >= parent.x + parent.width / 2
   const x1 = toRight ? parent.x + parent.width : parent.x
-  const y1 = parent.y + parent.height / 2
+  const y1 = anchorY(parent, anchor)
   const x2 = toRight ? child.x : child.x + child.width
-  const y2 = child.y + child.height / 2
+  const y2 = anchorY(child, anchor)
   const bend = (x2 - x1) / 2
   return `M ${round(x1)} ${round(y1)} C ${round(x1 + bend)} ${round(y1)}, ${round(x2 - bend)} ${round(y2)}, ${round(x2)} ${round(y2)}`
 }
@@ -117,4 +130,4 @@ function boundsOf(boxes: Box[]): Bounds {
 }
 
 export { computeLayout, DEFAULT_SIZE, edgePath, H_GAP, splitRootChildren, V_GAP }
-export type { Bounds, Box, Edge, Layout, Side, Size }
+export type { Bounds, Box, Edge, EdgeAnchor, Layout, LayoutOptions, Side, Size }
