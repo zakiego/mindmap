@@ -1,5 +1,6 @@
 @layer ui-sdk;
 
+@import "@fontsource-variable/inter";
 @import "@mindmap/editor/tokens.css";
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -9,5 +10,6 @@ body {
   color: var(--text-default);
   font: 14px/1.5 var(--font-sans);
   letter-spacing: -0.01em;
+  font-feature-settings: "calt", "cv02", "cv03", "cv04";
   -webkit-font-smoothing: antialiased;
 }
