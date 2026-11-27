@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useStore } from "zustand"
 import { type CanvasApi, CanvasPane, CanvasRoot, CanvasWorld } from "./canvas/canvas-react"
-import { type Box, computeLayout, type EdgeAnchor, type Size } from "./layout/layout"
+import { type Box, computeLayout, type Size } from "./layout/layout"
 import { subtreeIds } from "./model/map"
 import type { EditorStore } from "./model/store"
-import type { MindNode, NodeId } from "./model/types"
+import type { Look, MindNode, NodeId } from "./model/types"
+
+const DEFAULT_LOOK: Look = "branches"
 
 type Sizes = Record<NodeId, Size>
 
@@ -78,11 +80,13 @@ function NodeView({
   )
 }
 
-function Editor({ store, edgeAnchor }: { store: EditorStore; edgeAnchor?: EdgeAnchor }) {
+function Editor({ store }: { store: EditorStore }) {
   const map = useStore(store, (state) => state.map)
   const selectedId = useStore(store, (state) => state.selectedId)
   const select = useStore(store, (state) => state.select)
   const { sizes, observer } = useNodeSizes()
+  const look = map.look ?? DEFAULT_LOOK
+  const edgeAnchor = look === "outline" ? "bottom" : "middle"
   const layout = useMemo(
     () => computeLayout(map, (id) => sizes[id], { edgeAnchor }),
     [map, sizes, edgeAnchor],
@@ -100,6 +104,7 @@ function Editor({ store, edgeAnchor }: { store: EditorStore; edgeAnchor?: EdgeAn
   return (
     <CanvasRoot
       aria-label={map.title}
+      data-look={look}
       bounds={layout.bounds}
       apiRef={canvasRef}
     >
@@ -136,4 +141,4 @@ function Editor({ store, edgeAnchor }: { store: EditorStore; edgeAnchor?: EdgeAn
   )
 }
 
-export { Editor }
+export { DEFAULT_LOOK, Editor }

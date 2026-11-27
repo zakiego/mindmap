@@ -58,3 +58,12 @@ test("pressing a node selects it", () => {
   expect(kyoto).toHaveAttribute("data-selected")
   expect(screen.getByText("Japan")).not.toHaveAttribute("data-selected")
 })
+
+test("uses the branches look unless the map picks another", () => {
+  const { store } = setup()
+  render(<Editor store={store} />)
+  const canvas = screen.getByLabelText("Trip")
+  expect(canvas).toHaveAttribute("data-look", "branches")
+  act(() => store.getState().setLook("outline"))
+  expect(canvas).toHaveAttribute("data-look", "outline")
+})
