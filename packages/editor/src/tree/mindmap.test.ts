@@ -24,7 +24,7 @@ function setup() {
     {
       selected,
       rectOf: (key) => rects[key],
-      onSelect: (key) => {
+      onSelectNode: (key) => {
         selected = key
       },
       onAction: (action, key) => actions.push([action, key]),

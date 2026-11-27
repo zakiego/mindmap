@@ -13,7 +13,7 @@ type MindmapAction =
 
 type MindmapOptions = {
   selected?: string
-  onSelect?: (key: string) => void
+  onSelectNode?: (key: string) => void
   onAction?: (action: MindmapAction, key: string) => void
   onType?: (key: string, text: string) => void
   rectOf?: (key: string) => SpatialRect | undefined
@@ -36,7 +36,7 @@ const mindmap = definePrimitive({
   name: "mindmap",
   options: {
     selected: "string",
-    onSelect: "callback",
+    onSelectNode: "callback",
     onAction: "callback",
     onType: "callback",
     rectOf: "value",
@@ -104,7 +104,7 @@ const mindmap = definePrimitive({
       roving,
       keydown,
       focusNode: (key: string) => roving.focus(key),
-      select: (key: string) => context.options().onSelect?.(key),
+      select: (key: string) => context.options().onSelectNode?.(key),
       addChild: (key: string) => act("addChild", key),
       addSibling: (key: string) => act("addSibling", key),
       edit: (key: string) => act("edit", key),
