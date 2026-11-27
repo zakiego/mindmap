@@ -1,0 +1,5 @@
+[data-slot="editor"] {
+  position: fixed;
+  inset: 0;
+  background: var(--canvas);
+}
