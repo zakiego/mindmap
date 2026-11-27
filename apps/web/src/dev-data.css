@@ -1,0 +1,36 @@
+[data-dev-data] {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 50;
+  display: flex;
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  padding: 2px;
+  border-radius: 8px;
+  background: #e5e5e5;
+  font: 12px/1 system-ui, sans-serif;
+  transform: translateX(-50%);
+}
+
+[data-dev-data] [data-slot="segmented-control-item"] {
+  position: relative;
+  z-index: 1;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #404040;
+  font: inherit;
+  white-space: nowrap;
+}
+
+[data-dev-data] [data-slot="segmented-control-item"][data-checked] {
+  background: #fff;
+  color: #0a0a0a;
+}
+
+[data-dev-data] [data-slot="segmented-control-indicator"] {
+  display: none;
+}
