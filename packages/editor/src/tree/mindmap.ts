@@ -52,7 +52,7 @@ const mindmap = definePrimitive({
       key: "focused",
       remember: false,
       preferred: (item) => item.key === context.store.get().selected,
-      claims: (state, item) => item.key === state.selected,
+      claims: (state, item) => state.selected === null || item.key === state.selected,
       move: spatialMove({
         rect: (el, key) => context.options().rectOf?.(key) ?? el.getBoundingClientRect(),
       }),

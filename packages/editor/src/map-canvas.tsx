@@ -19,7 +19,7 @@ const DRAG_THRESHOLD = 6
 const CAN_MORPH_EDGES = typeof CSS !== "undefined" && CSS.supports("d", 'path("M 0 0")')
 
 type Sizes = Record<NodeId, Size>
-type Drag = { id: NodeId; delta: Point; target: NodeId | null }
+type Drag = { id: NodeId; target: NodeId | null }
 
 const MENU: { action: MindmapAction; label: string; shortcut: string }[][] = [
   [
@@ -64,19 +64,6 @@ function useNodeSizes() {
   return { sizes, observer }
 }
 
-function withDragOffset(map: MindMap, drag: Drag | null): MindMap {
-  if (!drag) return map
-  const node = map.nodes[drag.id]!
-  const offset = node.offset ?? { x: 0, y: 0 }
-  return {
-    ...map,
-    nodes: {
-      ...map.nodes,
-      [drag.id]: { ...node, offset: { x: offset.x + drag.delta.x, y: offset.y + drag.delta.y } },
-    },
-  }
-}
-
 function hitTest(layout: Layout, point: Point, exclude: (id: NodeId) => boolean): NodeId | null {
   for (let i = layout.order.length - 1; i >= 0; i--) {
     const id = layout.order[i]!
@@ -110,11 +97,13 @@ function MapCanvas({
   useEffect(() => () => clearTimeout(settleTimer.current), [])
 
   const edgeAnchor = look === "outline" ? "bottom" : "middle"
-  const shown = useMemo(() => withDragOffset(map, drag), [map, drag])
   const layout = useMemo(
-    () => computeLayout(shown, (id) => sizes[id], { edgeAnchor }),
-    [shown, sizes, edgeAnchor],
+    () => computeLayout(map, (id) => sizes[id], { edgeAnchor }),
+    [map, sizes, edgeAnchor],
   )
+  const edgesRef = useRef<SVGSVGElement>(null)
+  const previewRef = useRef<SVGPathElement>(null)
+  const deltaRef = useRef<Point>({ x: 0, y: 0 })
   const layoutRef = useRef(layout)
   layoutRef.current = layout
 
@@ -127,12 +116,12 @@ function MapCanvas({
   }, [measured, canvasRef])
 
   useEffect(() => {
-    const box = layoutRef.current.boxes[selectedId]
+    const box = selectedId ? layoutRef.current.boxes[selectedId] : undefined
     if (box) canvasRef.current?.reveal({ left: box.x, top: box.y, right: box.x + box.width, bottom: box.y + box.height })
   }, [selectedId, canvasRef])
 
   useEffect(() => {
-    if (store.getState().editingId) return
+    if (store.getState().editingId || !selectedId) return
     const active = document.activeElement
     const inTree = active?.closest('[data-slot="mindmap-tree"]')
     if (active === document.body || inTree) treeRef.current?.focusNode(selectedId)
@@ -150,67 +139,115 @@ function MapCanvas({
     const state = store.getState()
     if (event.button !== 0 || state.editingId === id || state.map.nodes[id]?.parentId === null) return
     const canvas = canvasRef.current
-    if (!canvas) return
+    const svg = edgesRef.current
+    const world = svg?.parentElement
+    if (!canvas || !svg || !world) return
     const start = canvas.toCanvas(event.clientX, event.clientY)
-    const exclude = (other: NodeId) => isInSubtree(store.getState().map, id, other)
+    const moved = new Set(subtreeIds(state.map, id))
+    const parentId = state.map.nodes[id]!.parentId!
+    let nodes: HTMLElement[] = []
+    let paths: SVGPathElement[] = []
+    let incoming: SVGPathElement | null = null
+    let incomingD = ""
+    let target: NodeId | null = null
+
+    const shifted = () => {
+      const box = layoutRef.current.boxes[id]!
+      return { ...box, x: box.x + deltaRef.current.x, y: box.y + deltaRef.current.y }
+    }
+    const reset = (canceled: boolean) => {
+      for (const el of nodes) el.style.translate = ""
+      for (const path of paths) path.style.transform = ""
+      if (canceled && incoming) incoming.setAttribute("d", incomingD)
+    }
+
     bindDrag(event.currentTarget, event.nativeEvent, {
       threshold: DRAG_THRESHOLD,
+      cancelOnEscape: true,
       onStart: () => {
         clearTimeout(settleTimer.current)
         setSettling(false)
+        deltaRef.current = { x: 0, y: 0 }
+        nodes = [...world.querySelectorAll<HTMLElement>("[data-node-id]")].filter((el) =>
+          moved.has(el.dataset.nodeId!),
+        )
+        paths = [...svg.querySelectorAll<SVGPathElement>("path[data-edge-to]")].filter((path) => {
+          const to = path.dataset.edgeTo!
+          return moved.has(to) && to !== id
+        })
+        incoming = svg.querySelector<SVGPathElement>(`path[data-edge-to="${CSS.escape(id)}"]`)
+        incomingD = incoming?.getAttribute("d") ?? ""
+        setDrag({ id, target: null })
       },
-      cancelOnEscape: true,
       onMove: ({ x, y }) => {
         const point = canvas.toCanvas(x, y)
-        const next: Drag = {
-          id,
-          delta: { x: point.x - start.x, y: point.y - start.y },
-          target: hitTest(layoutRef.current, point, exclude),
+        const delta = { x: point.x - start.x, y: point.y - start.y }
+        deltaRef.current = delta
+        const shift = `${delta.x}px ${delta.y}px`
+        for (const el of nodes) el.style.translate = shift
+        for (const path of paths) path.style.transform = `translate(${shift.replace(" ", ", ")})`
+        const box = shifted()
+        const parentBox = layoutRef.current.boxes[parentId]
+        if (incoming && parentBox) incoming.setAttribute("d", edgePath(parentBox, box, edgeAnchor))
+        const next = hitTest(layoutRef.current, point, (other) => moved.has(other))
+        if (next !== target) {
+          target = next
+          setDrag({ id, target })
         }
-        dragRef.current = next
-        setDrag(next)
+        const targetBox = target ? layoutRef.current.boxes[target] : undefined
+        if (targetBox) previewRef.current?.setAttribute("d", edgePath(targetBox, box, edgeAnchor))
       },
       onEnd: (_event, canceled) => {
-        const last = dragRef.current
-        dragRef.current = null
-        setDrag(null)
-        if (!last) return
+        const delta = deltaRef.current
+        const current = store.getState()
+        const offset = current.map.nodes[id]!.offset ?? { x: 0, y: 0 }
+        const command = canceled
+          ? null
+          : target
+            ? reparent(current.map, id, target)
+            : moveNode(current.map, id, { x: offset.x + delta.x, y: offset.y + delta.y })
         clearTimeout(settleTimer.current)
         if (CAN_MORPH_EDGES) {
           setSettling(true)
           settleTimer.current = setTimeout(() => setSettling(false), 260)
         }
-        if (canceled) return
-        const current = store.getState()
-        if (last.target) {
-          const target = current.map.nodes[last.target]!
-          if (target.id !== current.map.nodes[id]!.parentId) current.dispatch(reparent(current.map, id, target.id))
-          return
-        }
-        const offset = current.map.nodes[id]!.offset ?? { x: 0, y: 0 }
-        current.dispatch(moveNode(current.map, id, { x: offset.x + last.delta.x, y: offset.y + last.delta.y }))
+        reset(!command)
+        setDrag(null)
+        current.dispatch(command)
       },
     })
   }
 
   const draggedBox = drag && layout.boxes[drag.id]
   const targetBox = drag?.target ? layout.boxes[drag.target] : undefined
-  const preview = draggedBox && targetBox ? edgePath(targetBox, draggedBox, edgeAnchor) : null
+  const preview =
+    draggedBox && targetBox
+      ? edgePath(
+          targetBox,
+          { ...draggedBox, x: draggedBox.x + deltaRef.current.x, y: draggedBox.y + deltaRef.current.y },
+          edgeAnchor,
+        )
+      : null
   const available = availableActions(map, selectedId)
 
   return (
     <Menu onAction={(value) => performAction(store, value as MindmapAction, store.getState().selectedId)}>
       <MenuContextTrigger render={<div data-slot="mindmap-stage" />}>
-        <CanvasRoot aria-label={`${mapTitle(map)} canvas`} bounds={layout.bounds} apiRef={canvasRef}>
+        <CanvasRoot
+          onPointerDown={(event) => {
+            if (event.target === event.currentTarget) store.getState().select(null)
+          }}
+          aria-label={`${mapTitle(map)} canvas`} bounds={layout.bounds} apiRef={canvasRef}>
           <CanvasPane>
             <CanvasWorld>
-              <svg data-slot="mindmap-edges" aria-hidden="true">
+              <svg ref={edgesRef} data-slot="mindmap-edges" aria-hidden="true">
                 {layout.edges.map((edge) => {
                   const box = layout.boxes[edge.to]
                   return (
                     <path
                       key={edge.to}
                       d={edge.d}
+                      data-edge-to={edge.to}
                       data-depth={box?.depth}
                       data-branch={(box?.branch ?? 0) % 6}
                       data-moving={drag?.target && drag.id === edge.to ? "" : undefined}
@@ -218,12 +255,12 @@ function MapCanvas({
                   )
                 })}
                 {preview && (
-                  <path data-slot="mindmap-drop-preview" d={preview} data-branch={(targetBox?.branch ?? 0) % 6} />
+                  <path ref={previewRef} data-slot="mindmap-drop-preview" d={preview} data-branch={(targetBox?.branch ?? 0) % 6} />
                 )}
               </svg>
               <MindmapTree
                 aria-label={mapTitle(map)}
-                selected={selectedId}
+                selected={selectedId ?? undefined}
                 rectOf={rectOf}
                 apiRef={treeRef}
                 data-settling={settling ? "" : undefined}
@@ -276,7 +313,7 @@ function MapCanvas({
                           }}
                         />
                       ) : (
-                        node.text
+                        node.text || "\u200b"
                       )}
                       {hidden > 0 && (
                         <span data-slot="mindmap-node-count" aria-hidden="true">
@@ -291,7 +328,10 @@ function MapCanvas({
           </CanvasPane>
         </CanvasRoot>
       </MenuContextTrigger>
-      <MenuContent data-context-menu="" finalFocus={() => treeRef.current?.nodeElement(store.getState().selectedId) ?? undefined}>
+      <MenuContent data-context-menu="" finalFocus={() => {
+          const id = store.getState().selectedId
+          return (id && treeRef.current?.nodeElement(id)) || undefined
+        }}>
         {MENU.map((group, index) => (
           <MenuGroupItems key={group[0]!.action} group={group} available={available} separator={index > 0} />
         ))}

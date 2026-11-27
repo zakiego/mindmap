@@ -28,7 +28,7 @@
   left: 0;
   top: 0;
   width: max-content;
-  min-width: 48px;
+  min-width: 64px;
   max-width: 280px;
   color: var(--text-default);
   white-space: pre-wrap;
@@ -242,14 +242,14 @@
   -webkit-user-select: none;
 }
 
-[data-slot="mindmap-node"][data-empty]:not([data-editing]) {
-  min-width: 64px;
-  min-height: 34px;
+[data-slot="mindmap-tree"]:has([data-dragging]) {
+  cursor: grabbing;
 }
 
 [data-slot="mindmap-node"][data-dragging] {
-  cursor: grabbing;
-  opacity: 0.85;
+  z-index: 1;
+  opacity: 0.9;
+  will-change: translate;
 }
 
 [data-slot="mindmap-tree"]:has([data-drop-target]) [data-slot="mindmap-node"][data-dragging] {
@@ -644,11 +644,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="mindmap-tree"][data-settling] [data-slot="mindmap-node"] {
-    transition: transform 250ms var(--ease-out);
+    transition:
+      transform 250ms var(--ease-out),
+      translate 250ms var(--ease-out);
   }
 
   [data-slot="mindmap-editor"]:has([data-slot="mindmap-tree"][data-settling]) [data-slot="mindmap-edges"] path {
-    transition: d 250ms var(--ease-out);
+    transition:
+      d 250ms var(--ease-out),
+      transform 250ms var(--ease-out);
   }
 
   [data-slot="menu-content"] {

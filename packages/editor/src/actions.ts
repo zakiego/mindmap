@@ -11,10 +11,10 @@ import type { EditorStore } from "./model/store"
 import type { MindMap, NodeId } from "./model/types"
 import type { MindmapAction } from "./tree/mindmap"
 
-function performAction(store: EditorStore, action: MindmapAction, id: NodeId) {
+function performAction(store: EditorStore, action: MindmapAction, id: NodeId | null) {
   const state = store.getState()
   const { map } = state
-  if (!map.nodes[id]) return
+  if (id === null || !map.nodes[id]) return
   switch (action) {
     case "addChild":
     case "addSibling": {
@@ -47,8 +47,8 @@ function performAction(store: EditorStore, action: MindmapAction, id: NodeId) {
   }
 }
 
-function availableActions(map: MindMap, id: NodeId): Record<MindmapAction, boolean> {
-  const node = map.nodes[id]
+function availableActions(map: MindMap, id: NodeId | null): Record<MindmapAction, boolean> {
+  const node = id === null ? undefined : map.nodes[id]
   const isRoot = node?.parentId === null
   return {
     addChild: !!node,
@@ -56,10 +56,10 @@ function availableActions(map: MindMap, id: NodeId): Record<MindmapAction, boole
     edit: !!node,
     toggle: !!node && node.childIds.length > 0,
     remove: !!node && !isRoot,
-    moveUp: !!node && moveAmongSiblings(map, id, -1) !== null,
-    moveDown: !!node && moveAmongSiblings(map, id, 1) !== null,
-    indent: !!node && indent(map, id) !== null,
-    outdent: !!node && outdent(map, id) !== null,
+    moveUp: !!node && moveAmongSiblings(map, node.id, -1) !== null,
+    moveDown: !!node && moveAmongSiblings(map, node.id, 1) !== null,
+    indent: !!node && indent(map, node.id) !== null,
+    outdent: !!node && outdent(map, node.id) !== null,
   }
 }
 
