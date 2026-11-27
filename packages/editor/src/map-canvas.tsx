@@ -267,7 +267,7 @@ function MapCanvas({
           }}
           aria-label="Canvas"
           bounds={viewBounds ?? layout.bounds}
-          focus={rootRect}
+          focus={viewBounds ? undefined : rootRect}
           apiRef={canvasRef}
         >
           <CanvasPane>

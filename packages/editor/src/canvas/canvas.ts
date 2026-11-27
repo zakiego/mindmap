@@ -33,8 +33,9 @@ const canvas = definePrimitive({
     const fit = (event?: Event) => {
       const { bounds, focus } = context.options()
       if (!bounds) return false
-      viewport.fit(bounds, { padding: FIT_PADDING, maxZoom: 1 }, { reason: "imperative", event })
       const surface = context.element("root")
+      const padding = Math.min(FIT_PADDING, (surface?.clientWidth ?? 1000) * 0.06)
+      viewport.fit(bounds, { padding, maxZoom: 1 }, { reason: "imperative", event })
       if (focus && surface && viewport.get().zoom < MIN_READABLE_ZOOM) {
         const x = (focus.left + focus.right) / 2
         const y = (focus.top + focus.bottom) / 2
