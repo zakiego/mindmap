@@ -185,3 +185,29 @@ test("delete map asks first, then opens a fresh map", async () => {
   expect(store.getState().map.id).not.toBe(oldId)
   expect(await storage.load(oldId)).toBeNull()
 })
+
+test("a host can supply its own maps menu", async () => {
+  const map = createMap("Trip", "Japan")
+  const store = createEditorStore(map)
+  const chosen: string[] = []
+  const user = userEvent.setup()
+  render(
+    <Editor
+      store={store}
+      exportLabel="Save as"
+      mapsMenu={{
+        entries: async () => [
+          { type: "item", value: "open-dialog", label: "Open…" },
+          { type: "separator", id: "recent" },
+          { type: "group", label: "Recent", items: [{ value: "open:/maps/Trip.mindmap", label: "Trip" }] },
+        ],
+        onAction: (value) => chosen.push(value),
+      }}
+    />,
+  )
+  expect(screen.getByRole("button", { name: "Save as" })).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Trip, maps" }))
+  await wait()
+  await user.click(await screen.findByRole("menuitem", { name: "Trip" }))
+  expect(chosen).toEqual(["open:/maps/Trip.mindmap"])
+})

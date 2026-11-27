@@ -31,12 +31,15 @@ import { useStore } from "zustand"
 import type { CanvasApi } from "./canvas/canvas-react"
 import { mapTitle } from "./model/map"
 import type { EditorStore } from "./model/store"
-import type { Look, MapSummary } from "./model/types"
+import type { Look } from "./model/types"
 import { currentTheme, setTheme, type Theme } from "./theme"
 
 const LOOK_LABELS: Record<Look, string> = { branches: "Branches", cards: "Cards", outline: "Outline" }
 
-type MapsMenuAction = "new" | "rename" | "import" | "delete" | `open:${string}`
+type MapsMenuEntry =
+  | { type: "item"; value: string; label: string; danger?: boolean }
+  | { type: "separator"; id: string }
+  | { type: "group"; label: string; items: { value: string; label: string }[] }
 
 function IconButton({
   label,
@@ -76,21 +79,22 @@ function TopBar({
   store,
   look,
   canvas,
-  maps,
-  onLoadMaps,
+  entries,
+  onLoadEntries,
   onMapsAction,
+  exportLabel,
   onExport,
 }: {
   store: EditorStore
   look: Look
   canvas: () => CanvasApi | null
-  maps: MapSummary[]
-  onLoadMaps: () => void
-  onMapsAction: (action: MapsMenuAction) => void
+  entries: MapsMenuEntry[]
+  onLoadEntries: () => void
+  onMapsAction: (value: string) => void
+  exportLabel: string
   onExport: () => void
 }) {
   const title = useStore(store, (state) => mapTitle(state.map))
-  const mapId = useStore(store, (state) => state.map.id)
   const canUndo = useStore(store, (state) => state.past.length > 0)
   const canRedo = useStore(store, (state) => state.future.length > 0)
   const [theme, setThemeState] = useState<Theme>(currentTheme)
@@ -101,38 +105,33 @@ function TopBar({
       <Menu
         presentation="auto"
         onOpenChange={(open) => {
-          if (open) onLoadMaps()
+          if (open) onLoadEntries()
         }}
-        onAction={(value) => onMapsAction(value as MapsMenuAction)}
+        onAction={(value) => onMapsAction(String(value))}
       >
         <MenuTrigger aria-label={`${title}, maps`}>
           <span data-slot="mindmap-title-text">{title}</span>
           <CaretDown aria-hidden="true" weight="bold" />
         </MenuTrigger>
         <MenuContent align="start">
-          <MenuItem value="new">New map</MenuItem>
-          <MenuItem value="rename">Rename…</MenuItem>
-          <MenuItem value="import">Import…</MenuItem>
-          {maps.length > 1 && (
-            <>
-              <MenuSeparator />
-              <MenuGroup>
-                <MenuGroupLabel>Recent</MenuGroupLabel>
-                {maps
-                  .filter((map) => map.id !== mapId)
-                  .slice(0, 8)
-                  .map((map) => (
-                    <MenuItem key={map.id} value={`open:${map.id}`}>
-                      {map.title}
-                    </MenuItem>
-                  ))}
+          {entries.map((entry) =>
+            entry.type === "separator" ? (
+              <MenuSeparator key={entry.id} />
+            ) : entry.type === "group" ? (
+              <MenuGroup key={`group-${entry.label}`}>
+                <MenuGroupLabel>{entry.label}</MenuGroupLabel>
+                {entry.items.map((item) => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
               </MenuGroup>
-            </>
+            ) : (
+              <MenuItem key={entry.value} value={entry.value} data-danger={entry.danger ? "" : undefined}>
+                {entry.label}
+              </MenuItem>
+            ),
           )}
-          <MenuSeparator />
-          <MenuItem value="delete" data-danger="">
-            Delete map…
-          </MenuItem>
         </MenuContent>
       </Menu>
 
@@ -172,7 +171,7 @@ function TopBar({
             </MenuRadioGroup>
           </MenuContent>
         </Menu>
-        <IconButton label="Export" onPress={onExport}>
+        <IconButton label={exportLabel} onPress={onExport}>
           <DownloadSimple aria-hidden="true" />
         </IconButton>
         <IconButton
@@ -190,4 +189,4 @@ function TopBar({
 }
 
 export { TopBar }
-export type { MapsMenuAction }
+export type { MapsMenuEntry }

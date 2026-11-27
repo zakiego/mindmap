@@ -1,4 +1,5 @@
 export { DEFAULT_LOOK, Editor } from "./editor"
+export type { EditorApi, EditorProps, MapsMenu, MapsMenuEntry } from "./editor"
 export * from "./model/commands"
 export { InvalidMapError, LOOKS, parseMap, serializeMap, validateMap } from "./model/file"
 export type { MindmapFile } from "./model/file"

@@ -15,7 +15,7 @@ import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from 
 import { Field, FieldLabel } from "@ui-sdk/react/field"
 import { Input } from "@ui-sdk/react/input"
 import { Toast, ToastClose, ToastDescription, ToastRegion, ToastTitle, toast } from "@ui-sdk/react/toast"
-import { useEffect, useRef, useState } from "react"
+import { type Ref, useEffect, useImperativeHandle, useRef, useState } from "react"
 import { useStore } from "zustand"
 import type { CanvasApi } from "./canvas/canvas-react"
 import { downloadMap, pickMapFile } from "./files"
@@ -24,16 +24,53 @@ import { createId, createMap, mapTitle } from "./model/map"
 import type { Storage } from "./model/storage"
 import type { EditorStore } from "./model/store"
 import type { Look, MapSummary, MindMap } from "./model/types"
-import { type MapsMenuAction, TopBar } from "./top-bar"
+import { type MapsMenuEntry, TopBar } from "./top-bar"
 import type { MindmapTreeApi } from "./tree/tree-react"
 
 const DEFAULT_LOOK: Look = "branches"
 
+type MapsMenu = {
+  entries: () => Promise<MapsMenuEntry[]>
+  onAction: (value: string) => void
+}
+
+type EditorApi = {
+  undo: () => void
+  redo: () => void
+  fit: () => void
+  zoomIn: () => void
+  zoomOut: () => void
+}
+
 type EditorProps = {
   store: EditorStore
-  storage: Storage
+  storage?: Storage
+  mapsMenu?: MapsMenu
+  apiRef?: Ref<EditorApi>
+  exportLabel?: string
   onExport?: (map: MindMap) => void
   onImport?: () => Promise<MindMap | null>
+}
+
+function webEntries(maps: MapSummary[], currentId: string): MapsMenuEntry[] {
+  const recent = maps.filter((map) => map.id !== currentId).slice(0, 8)
+  return [
+    { type: "item", value: "new", label: "New map" },
+    { type: "item", value: "rename", label: "Rename…" },
+    { type: "item", value: "import", label: "Import…" },
+    ...(recent.length > 0
+      ? ([
+          { type: "separator", id: "recent" },
+          {
+            type: "group",
+            label: "Recent",
+            items: recent.map((map) => ({ value: `open:${map.id}`, label: map.title })),
+          },
+        ] satisfies MapsMenuEntry[])
+      : []),
+    { type: "separator", id: "danger" },
+    { type: "item", value: "delete", label: "Delete map…", danger: true },
+  ]
 }
 
 function isTextField(target: EventTarget | null) {
@@ -46,24 +83,52 @@ function startOnEmptyRoot(store: EditorStore) {
   if (root.text === "" && root.childIds.length === 0) setEditing(root.id)
 }
 
-function Editor({ store, storage, onExport = downloadMap, onImport = pickMapFile }: EditorProps) {
+function Editor({
+  store,
+  storage,
+  mapsMenu,
+  apiRef,
+  exportLabel = "Export",
+  onExport = downloadMap,
+  onImport = pickMapFile,
+}: EditorProps) {
   const map = useStore(store, (state) => state.map)
   const look = map.look ?? DEFAULT_LOOK
   const canvasRef = useRef<CanvasApi | null>(null)
   const treeRef = useRef<MindmapTreeApi | null>(null)
-  const [maps, setMaps] = useState<MapSummary[]>([])
+  const [entries, setEntries] = useState<MapsMenuEntry[]>(() => (storage ? webEntries([], map.id) : []))
+
+  useImperativeHandle(
+    apiRef,
+    () => ({
+      undo: () => store.getState().undo(),
+      redo: () => store.getState().redo(),
+      fit: () => void canvasRef.current?.fit(),
+      zoomIn: () => void canvasRef.current?.zoomIn(),
+      zoomOut: () => void canvasRef.current?.zoomOut(),
+    }),
+    [store],
+  )
+
+  const loadEntries = () => {
+    if (mapsMenu) void mapsMenu.entries().then(setEntries)
+    else if (storage) void storage.list().then((maps) => setEntries(webEntries(maps, store.getState().map.id)))
+  }
   const [renaming, setRenaming] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
   useEffect(() => startOnEmptyRoot(store), [store])
 
   const open = async (next: MindMap) => {
+    if (!storage) return
     await storage.save(store.getState().map)
     store.getState().load(next)
     startOnEmptyRoot(store)
   }
 
-  const onMapsAction = async (action: MapsMenuAction) => {
+  const onMapsAction = async (action: string) => {
+    if (mapsMenu) return mapsMenu.onAction(action)
+    if (!storage) return
     if (action === "new") return open(createMap())
     if (action === "rename") return setRenaming(true)
     if (action === "delete") return setDeleting(true)
@@ -87,6 +152,7 @@ function Editor({ store, storage, onExport = downloadMap, onImport = pickMapFile
   }
 
   const removeCurrent = async () => {
+    if (!storage) return
     const current = store.getState().map
     await storage.remove(current.id)
     const next = (await storage.list())[0]
@@ -116,9 +182,10 @@ function Editor({ store, storage, onExport = downloadMap, onImport = pickMapFile
         store={store}
         look={look}
         canvas={() => canvasRef.current}
-        maps={maps}
-        onLoadMaps={() => void storage.list().then(setMaps)}
+        entries={entries}
+        onLoadEntries={loadEntries}
         onMapsAction={(action) => void onMapsAction(action)}
+        exportLabel={exportLabel}
         onExport={() => onExport(store.getState().map)}
       />
       <MapCanvas key={map.id} store={store} look={look} canvasRef={canvasRef} treeRef={treeRef} />
@@ -184,4 +251,4 @@ function Editor({ store, storage, onExport = downloadMap, onImport = pickMapFile
 }
 
 export { DEFAULT_LOOK, Editor }
-export type { EditorProps }
+export type { EditorApi, EditorProps, MapsMenu, MapsMenuEntry }
