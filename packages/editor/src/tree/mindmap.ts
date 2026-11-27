@@ -10,12 +10,15 @@ type MindmapAction =
   | "moveDown"
   | "indent"
   | "outdent"
+  | "resetPosition"
 
 type MindmapOptions = {
   selected?: string
   onSelectNode?: (key: string) => void
   onAction?: (action: MindmapAction, key: string) => void
   onType?: (key: string, text: string) => void
+  onAdd?: (kind: "child" | "sibling", key: string, text: string) => void
+  onSetText?: (key: string, text: string) => void
   rectOf?: (key: string) => SpatialRect | undefined
 }
 
@@ -26,6 +29,7 @@ type NodeProps = {
   side?: string
   setsize: number
   posinset: number
+  label?: string
 }
 
 function isPrintable(event: KeyboardEvent) {
@@ -39,6 +43,8 @@ const mindmap = definePrimitive({
     onSelectNode: "callback",
     onAction: "callback",
     onType: "callback",
+    onAdd: "callback",
+    onSetText: "callback",
     rectOf: "value",
   },
   state: (options: MindmapOptions) => ({
@@ -100,16 +106,40 @@ const mindmap = definePrimitive({
       roving.keydown(event, el)
     }
 
+    const items = () =>
+      roving.items().map((item) => ({ value: item.key, label: item.props.label ?? item.el.textContent ?? "" }))
+
+    const resolve = (node: string) => {
+      const all = items()
+      const byKey = all.find((item) => item.value === node)
+      if (byKey) return byKey.value
+      const wanted = node.trim().toLowerCase()
+      const matches = all.filter((item) => item.label.trim().toLowerCase() === wanted)
+      if (matches.length === 1) return matches[0]!.value
+      const names = all.map((item) => item.label || "(empty)").join(", ")
+      throw new Error(
+        matches.length > 1 ? `More than one node is called "${node}". Use its value.` : `No node "${node}". Nodes: ${names}.`,
+      )
+    }
+
+    const nodeAction = (action: MindmapAction) => (node: string) => act(action, resolve(node))
+
     return {
       roving,
       keydown,
+      items,
       focusNode: (key: string) => roving.focus(key),
-      select: (key: string) => context.options().onSelectNode?.(key),
-      addChild: (key: string) => act("addChild", key),
-      addSibling: (key: string) => act("addSibling", key),
-      edit: (key: string) => act("edit", key),
-      toggle: (key: string) => act("toggle", key),
-      remove: (key: string) => act("remove", key),
+      select: (node: string) => context.options().onSelectNode?.(resolve(node)),
+      addChild: (node: string, text = "") => context.options().onAdd?.("child", resolve(node), text),
+      addSibling: (node: string, text = "") => context.options().onAdd?.("sibling", resolve(node), text),
+      setText: (node: string, text: string) => context.options().onSetText?.(resolve(node), text),
+      edit: nodeAction("edit"),
+      toggle: nodeAction("toggle"),
+      remove: nodeAction("remove"),
+      moveUp: nodeAction("moveUp"),
+      moveDown: nodeAction("moveDown"),
+      indent: nodeAction("indent"),
+      outdent: nodeAction("outdent"),
     }
   },
   slots: (slot) => ({
@@ -125,6 +155,7 @@ const mindmap = definePrimitive({
         side: "string",
         setsize: "number",
         posinset: "number",
+        label: "string",
       },
       role: "treeitem",
       focus: "roving",
@@ -148,7 +179,10 @@ const mindmap = definePrimitive({
       bind: (el, part) => part.api.roving.bind(el, part),
     }),
   }),
-  agent: { actions: ["select", "addChild", "addSibling", "edit", "toggle", "remove"] },
+  agent: {
+    actions: ["select", "addChild", "addSibling", "setText", "toggle", "remove", "moveUp", "moveDown", "indent", "outdent"],
+    items: (api) => api.items(),
+  },
 })
 
 export { mindmap }

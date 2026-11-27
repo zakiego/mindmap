@@ -28,7 +28,7 @@ async function wait() {
 
 test("renders the map as a named tree with one edge per child", () => {
   const { view, node } = setup()
-  expect(screen.getByRole("tree", { name: "Trip" })).toBeInTheDocument()
+  expect(screen.getByRole("tree", { name: "Mind map" })).toBeInTheDocument()
   expect(node("Japan")).toHaveAttribute("aria-level", "1")
   expect(node("Tokyo")).toHaveAttribute("aria-level", "2")
   expect(view.container.querySelectorAll('[data-slot="mindmap-edges"] path')).toHaveLength(2)

@@ -11,8 +11,18 @@ type MindmapTreeApi = {
 
 type MindmapTreeProps = MindmapOptions & PartProps<"div"> & { apiRef?: Ref<MindmapTreeApi> }
 
-function MindmapTree({ selected, onSelectNode, onAction, onType, rectOf, apiRef, ...props }: MindmapTreeProps) {
-  const handle = usePrimitive(mindmap, { selected, onSelectNode, onAction, onType, rectOf })
+function MindmapTree({
+  selected,
+  onSelectNode,
+  onAction,
+  onType,
+  onAdd,
+  onSetText,
+  rectOf,
+  apiRef,
+  ...props
+}: MindmapTreeProps) {
+  const handle = usePrimitive(mindmap, { selected, onSelectNode, onAction, onType, onAdd, onSetText, rectOf })
   useImperativeHandle(
     apiRef,
     () => ({
@@ -31,9 +41,10 @@ function MindmapNode({
   side,
   setsize,
   posinset,
+  label,
   ...props
 }: NodeProps & Omit<PartProps<"div">, keyof NodeProps>) {
-  return usePart(mindmap, "node", { value, level, expanded, side, setsize, posinset }, props, "div")
+  return usePart(mindmap, "node", { value, level, expanded, side, setsize, posinset, label }, props, "div")
 }
 
 export { MindmapNode, MindmapTree }
