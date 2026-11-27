@@ -23,6 +23,7 @@ import { MapCanvas } from "./map-canvas"
 import { createId, createMap, mapTitle } from "./model/map"
 import type { Storage } from "./model/storage"
 import type { EditorStore } from "./model/store"
+import type { Bounds } from "./layout/layout"
 import type { Look, MapSummary, MindMap } from "./model/types"
 import { type MapsMenuEntry, TopBar } from "./top-bar"
 import type { MindmapTreeApi } from "./tree/tree-react"
@@ -50,6 +51,9 @@ type EditorProps = {
   exportLabel?: string
   onExport?: (map: MindMap) => void
   onImport?: () => Promise<MindMap | null>
+  topBar?: boolean
+  followFocus?: boolean
+  viewBounds?: Bounds
 }
 
 function webEntries(maps: MapSummary[], currentId: string): MapsMenuEntry[] {
@@ -91,6 +95,9 @@ function Editor({
   exportLabel = "Export",
   onExport = downloadMap,
   onImport = pickMapFile,
+  topBar = true,
+  followFocus = true,
+  viewBounds,
 }: EditorProps) {
   const map = useStore(store, (state) => state.map)
   const look = map.look ?? DEFAULT_LOOK
@@ -117,7 +124,9 @@ function Editor({
   const [renaming, setRenaming] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
-  useEffect(() => startOnEmptyRoot(store), [store])
+  useEffect(() => {
+    if (followFocus) startOnEmptyRoot(store)
+  }, [store, followFocus])
 
   const open = async (next: MindMap) => {
     if (!storage) return
@@ -166,6 +175,7 @@ function Editor({
     <div
       data-slot="mindmap-editor"
       data-look={look}
+      data-top-bar={topBar ? undefined : "none"}
       onKeyDown={(event) => {
         if (isTextField(event.target)) return
         const native = event.nativeEvent
@@ -178,6 +188,7 @@ function Editor({
         }
       }}
     >
+      {topBar && (
       <TopBar
         store={store}
         look={look}
@@ -188,7 +199,16 @@ function Editor({
         exportLabel={exportLabel}
         onExport={() => onExport(store.getState().map)}
       />
-      <MapCanvas key={map.id} store={store} look={look} canvasRef={canvasRef} treeRef={treeRef} />
+      )}
+      <MapCanvas
+        key={map.id}
+        store={store}
+        look={look}
+        canvasRef={canvasRef}
+        treeRef={treeRef}
+        followFocus={followFocus}
+        viewBounds={viewBounds}
+      />
 
       <Dialog open={renaming} onOpenChange={setRenaming}>
         <DialogBackdrop />

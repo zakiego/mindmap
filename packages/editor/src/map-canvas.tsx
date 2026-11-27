@@ -6,7 +6,7 @@ import { type PointerEvent as ReactPointerEvent, type Ref, useCallback, useEffec
 import { useStore } from "zustand"
 import { availableActions, performAction } from "./actions"
 import { type CanvasApi, CanvasPane, CanvasRoot, CanvasWorld } from "./canvas/canvas-react"
-import { computeLayout, edgePath, type Layout, type Size } from "./layout/layout"
+import { type Bounds, computeLayout, edgePath, type Layout, type Size } from "./layout/layout"
 import { addChild, addSibling, editText, moveNode, reparent } from "./model/commands"
 import { isInSubtree, subtreeIds } from "./model/map"
 import type { EditorStore } from "./model/store"
@@ -80,9 +80,13 @@ function MapCanvas({
   look,
   canvasRef,
   treeRef,
+  followFocus = true,
+  viewBounds,
 }: {
   store: EditorStore
   look: Look
+  followFocus?: boolean
+  viewBounds?: Bounds
   canvasRef: Ref<CanvasApi> & { current: CanvasApi | null }
   treeRef: Ref<MindmapTreeApi> & { current: MindmapTreeApi | null }
 }) {
@@ -117,16 +121,16 @@ function MapCanvas({
   }, [measured, canvasRef])
 
   useEffect(() => {
-    const box = selectedId ? layoutRef.current.boxes[selectedId] : undefined
+    const box = selectedId && followFocus ? layoutRef.current.boxes[selectedId] : undefined
     if (box) canvasRef.current?.reveal({ left: box.x, top: box.y, right: box.x + box.width, bottom: box.y + box.height })
-  }, [selectedId, canvasRef])
+  }, [selectedId, canvasRef, followFocus])
 
   useEffect(() => {
-    if (store.getState().editingId || !selectedId) return
+    if (!followFocus || store.getState().editingId || !selectedId) return
     const active = document.activeElement
     const inTree = active?.closest('[data-slot="mindmap-tree"]')
     if (active === document.body || inTree) treeRef.current?.focusNode(selectedId)
-  }, [selectedId, map, store, treeRef])
+  }, [selectedId, map, store, treeRef, followFocus])
 
   const rectOf = useMemo(
     () => (key: string) => {
@@ -262,7 +266,7 @@ function MapCanvas({
             if (event.target === event.currentTarget) store.getState().select(null)
           }}
           aria-label="Canvas"
-          bounds={layout.bounds}
+          bounds={viewBounds ?? layout.bounds}
           focus={rootRect}
           apiRef={canvasRef}
         >

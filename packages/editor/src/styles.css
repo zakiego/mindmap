@@ -228,6 +228,10 @@
   line-height: 20px;
 }
 
+[data-slot="mindmap-editor"][data-top-bar="none"] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
 [data-slot="mindmap-stage"] {
   min-height: 0;
   outline: none;
