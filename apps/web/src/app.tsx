@@ -1,11 +1,22 @@
-import { Editor } from "@mindmap/editor"
+import { bindAutosave, createEditorStore, createIndexedDbStorage, createMap, Editor } from "@mindmap/editor"
 import "@mindmap/editor/styles.css"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import "./global.css"
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <Editor />
-  </StrictMode>,
-)
+async function start() {
+  const storage = createIndexedDbStorage()
+  const recent = (await storage.list())[0]
+  const map = (recent && (await storage.load(recent.id))) ?? createMap()
+  const store = createEditorStore(map)
+  const autosave = bindAutosave(store, storage)
+  addEventListener("pagehide", () => void autosave.flush())
+
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <Editor store={store} />
+    </StrictMode>,
+  )
+}
+
+void start()
