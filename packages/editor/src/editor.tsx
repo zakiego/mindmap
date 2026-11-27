@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useStore } from "zustand"
 import { type CanvasApi, CanvasPane, CanvasRoot, CanvasWorld } from "./canvas/canvas-react"
-import { computeLayout, type Size } from "./layout/layout"
+import { type Box, computeLayout, type Size } from "./layout/layout"
+import { subtreeIds } from "./model/map"
 import type { EditorStore } from "./model/store"
 import type { MindNode, NodeId } from "./model/types"
 
@@ -37,14 +38,18 @@ function useNodeSizes() {
 
 function NodeView({
   node,
-  x,
-  y,
+  box,
+  hidden,
+  selected,
   observer,
+  onSelect,
 }: {
   node: MindNode
-  x: number
-  y: number
+  box: Box
+  hidden: number
+  selected: boolean
   observer: ResizeObserver | null
+  onSelect: (id: NodeId) => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -60,15 +65,23 @@ function NodeView({
       data-node-id={node.id}
       data-root={node.parentId === null ? "" : undefined}
       data-collapsed={node.collapsed ? "" : undefined}
-      style={{ transform: `translate(${x}px, ${y}px)` }}
+      data-selected={selected ? "" : undefined}
+      data-depth={box.depth}
+      data-branch={box.branch >= 0 ? box.branch % 6 : undefined}
+      data-side={box.side}
+      style={{ transform: `translate(${box.x}px, ${box.y}px)` }}
+      onPointerDown={() => onSelect(node.id)}
     >
       {node.text}
+      {node.collapsed && hidden > 0 && <span data-slot="mindmap-node-count">{hidden}</span>}
     </div>
   )
 }
 
 function Editor({ store }: { store: EditorStore }) {
   const map = useStore(store, (state) => state.map)
+  const selectedId = useStore(store, (state) => state.selectedId)
+  const select = useStore(store, (state) => state.select)
   const { sizes, observer } = useNodeSizes()
   const layout = useMemo(() => computeLayout(map, (id) => sizes[id]), [map, sizes])
   const canvasRef = useRef<CanvasApi>(null)
@@ -91,12 +104,28 @@ function Editor({ store }: { store: EditorStore }) {
         <CanvasWorld>
           <svg data-slot="mindmap-edges" aria-hidden="true">
             {layout.edges.map((edge) => (
-              <path key={edge.to} d={edge.d} data-depth={layout.boxes[edge.to]?.depth} />
+              <path
+                key={edge.to}
+                d={edge.d}
+                data-depth={layout.boxes[edge.to]?.depth}
+                data-branch={(layout.boxes[edge.to]?.branch ?? 0) % 6}
+              />
             ))}
           </svg>
           {layout.order.map((id) => {
             const box = layout.boxes[id]!
-            return <NodeView key={id} node={map.nodes[id]!} x={box.x} y={box.y} observer={observer} />
+            const node = map.nodes[id]!
+            return (
+              <NodeView
+                key={id}
+                node={node}
+                box={box}
+                hidden={node.collapsed ? subtreeIds(map, id).length - 1 : 0}
+                selected={id === selectedId}
+                observer={observer}
+                onSelect={select}
+              />
+            )
           })}
         </CanvasWorld>
       </CanvasPane>

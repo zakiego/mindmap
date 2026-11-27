@@ -12,6 +12,7 @@ type Box = {
   height: number
   side: Side
   depth: number
+  branch: number
 }
 
 type Edge = { from: NodeId; to: NodeId; d: string }
@@ -56,14 +57,14 @@ function computeLayout(map: MindMap, sizeOf: (id: NodeId) => Size | undefined = 
   const order: NodeId[] = []
   const edges: Edge[] = []
 
-  function place(id: NodeId, side: Side, depth: number, anchorX: number, centerY: number, shift: Point) {
+  function place(id: NodeId, side: Side, depth: number, branch: number, anchorX: number, centerY: number, shift: Point) {
     const node = map.nodes[id]!
     const { width, height } = size(id)
     const offset = node.offset ?? { x: 0, y: 0 }
     const total = { x: shift.x + offset.x, y: shift.y + offset.y }
     const x = (side === "left" ? anchorX - width : side === "right" ? anchorX : anchorX - width / 2) + total.x
     const y = centerY - height / 2 + total.y
-    boxes[id] = { id, x, y, width, height, side, depth }
+    boxes[id] = { id, x, y, width, height, side, depth, branch }
     order.push(id)
     return { box: boxes[id]!, total }
   }
@@ -74,15 +75,17 @@ function computeLayout(map: MindMap, sizeOf: (id: NodeId) => Size | undefined = 
     const anchorX = side === "right" ? parent.x + parent.width + H_GAP - shift.x : parent.x - H_GAP - shift.x
     for (const id of ids) {
       const h = subtreeHeight(id)
-      const { box, total } = place(id, side, parent.depth + 1, anchorX, top + h / 2, shift)
+      const branch = parent.depth === 0 ? rootChildren.indexOf(id) : parent.branch
+      const { box, total } = place(id, side, parent.depth + 1, branch, anchorX, top + h / 2, shift)
       edges.push({ from: parent.id, to: id, d: edgePath(parent, box) })
       placeChildren(box, visibleChildren(id), side, total)
       top += h + V_GAP
     }
   }
 
-  const { box: root, total } = place(map.rootId, "root", 0, 0, 0, { x: 0, y: 0 })
-  const { right, left } = splitRootChildren(visibleChildren(map.rootId))
+  const rootChildren = visibleChildren(map.rootId)
+  const { box: root, total } = place(map.rootId, "root", 0, -1, 0, 0, { x: 0, y: 0 })
+  const { right, left } = splitRootChildren(rootChildren)
   placeChildren(root, right, "right", total)
   placeChildren(root, left, "left", total)
 

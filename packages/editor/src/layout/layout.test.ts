@@ -103,3 +103,13 @@ test("lays out 500 nodes 15 levels deep quickly", () => {
   expect(layout.order).toHaveLength(501)
   expect(performance.now() - start).toBeLessThan(100)
 })
+
+test("every node knows which top-level branch it belongs to", () => {
+  const base = createMap()
+  const first = withChildren(base, base.rootId, 3)
+  const second = withChildren(first.map, first.ids[2]!, 1)
+  const { boxes } = computeLayout(second.map)
+  expect(boxes[base.rootId]!.branch).toBe(-1)
+  expect(first.ids.map((id) => boxes[id]!.branch)).toEqual([0, 1, 2])
+  expect(boxes[second.ids[0]!]!.branch).toBe(2)
+})
