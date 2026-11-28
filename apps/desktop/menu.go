@@ -1,6 +1,9 @@
 package main
 
-import "github.com/egoist/mygo"
+import (
+	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/plugins/updater"
+)
 
 func appMenu(send func(cmd string)) *mygo.Menu {
 	item := func(label, accelerator, cmd string) *mygo.MenuItem {
@@ -11,7 +14,18 @@ func appMenu(send func(cmd string)) *mygo.Menu {
 		}
 	}
 	return mygo.NewMenu([]*mygo.MenuItem{
-		{Role: mygo.RoleAppMenu},
+		{Label: "Mindmap", Submenu: []*mygo.MenuItem{
+			{Role: mygo.RoleAbout},
+			updater.MenuItem(),
+			mygo.Separator(),
+			{Role: mygo.RoleServices},
+			mygo.Separator(),
+			{Role: mygo.RoleHide},
+			{Role: mygo.RoleHideOthers},
+			{Role: mygo.RoleUnhide},
+			mygo.Separator(),
+			{Role: mygo.RoleQuit},
+		}},
 		{Role: mygo.RoleFileMenu},
 		{Label: "Edit", Submenu: []*mygo.MenuItem{
 			item("Undo", "CmdOrCtrl+Z", "undo"),

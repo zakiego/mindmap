@@ -4,6 +4,7 @@ import (
 	"log"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/plugins/updater"
 )
 
 // Command sends a menu command, like "undo" or "fit", to the page of the
@@ -28,6 +29,9 @@ func (d documents) OpenDialog() error {
 }
 
 func main() {
+	// The update window, and a check in the background after launch.
+	mygo.Use(updater.Plugin)
+
 	ds := mygo.NewDocuments(mygo.DocumentsOptions[string]{
 		Types: []mygo.DocumentType{{Name: "Mindmap", Extensions: []string{"mindmap"}}},
 		Read:  readMap,

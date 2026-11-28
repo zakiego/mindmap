@@ -11,5 +11,9 @@ export default defineConfig({
   frontendDist: "dist",
   bindings: "src/mygo.ts",
   out: "build",
+  updates: {
+    publicKey: "iSkrzJlhr8XK3G/9wMDbP1KDadALU+nrLxFyrdIfvDI=",
+    github: "zakiego/mindmap",
+  },
   fileAssociations: [{ ext: ["mindmap"], name: "Mindmap", mimeType: "application/vnd.mindmap+json" }],
 });
