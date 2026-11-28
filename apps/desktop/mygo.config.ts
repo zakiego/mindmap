@@ -3,7 +3,7 @@ import { defineConfig } from "mygo-cli";
 export default defineConfig({
   name: "Mindmap",
   identifier: "com.zakiego.mindmap",
-  version: "0.1.0",
+  version: "0.2.0",
   copyright: "© 2026 Zakiego",
   devUrl: "http://localhost:5173",
   devCommand: "pnpm run dev:web",
