@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Check for Updates in the app menu, and a check for updates in the background after launch.
+
 ## 0.1.0
 
 - First desktop release for macOS, Windows and Linux.
