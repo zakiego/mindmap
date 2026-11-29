@@ -1,0 +1,214 @@
+.stage {
+  background: radial-gradient(120% 80% at 50% 0%, #131416 0%, #08090a 70%);
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(to right bottom, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: enter-rise var(--dur, 700ms) cubic-bezier(0.25, 0.1, 0.25, 1) var(--delay, 0ms) both;
+  }
+  .enter-blur {
+    animation: enter-blur 1000ms cubic-bezier(0.25, 0.1, 0.25, 1) var(--delay, 0ms) both;
+  }
+}
+@keyframes enter-blur {
+  from { opacity: 0; filter: blur(10px); transform: translateY(20%); }
+}
+@keyframes enter-rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* The header goes solid when the reader asks for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background-color: #08090a;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* @mindmap/editor/tokens.css names its fonts too. Keep the site's. */
+:root {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* The keyboard demo, ported from apps/web/src/landing/landing.css. The editor
+   inside reads its own tokens from @mindmap/editor/tokens.css, set to dark by
+   data-theme on <html>. */
+.keys-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(380px, 36vw, 460px);
+  margin: 56px 0 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.keys-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 72%);
+  pointer-events: none;
+}
+
+.keys-ring {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: min(380px, 70%);
+  aspect-ratio: 1;
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.keys-editor {
+  position: absolute;
+  inset: 16px 16px 112px;
+  transition: opacity 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.keys-editor[data-fading] {
+  opacity: 0;
+  transition-duration: 200ms;
+}
+
+.keys-editor [data-slot="mindmap-editor"],
+.keys-editor [data-slot="mindmap-canvas"] {
+  background: transparent;
+}
+
+.keys-row {
+  position: absolute;
+  left: 50%;
+  bottom: 52px;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+
+.keys-row kbd {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #141516;
+  box-shadow: 0 0 0 1px #34343a, 0 2px 0 #23252a;
+  color: #8a8f98;
+  font: 510 13px/1 var(--font-sans);
+  transition:
+    box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 160ms ease;
+}
+
+.keys-row kbd[data-active] {
+  color: #f7f8f8;
+  box-shadow: 0 0 0 1px #f7f8f8, 0 2px 0 #34343a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .keys-row kbd[data-active] {
+    animation: keys-press 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
+@keyframes keys-press {
+  20% {
+    transform: translateY(2px);
+  }
+}
+
+.keys-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  color: #8a8f98;
+  font-size: 13px;
+}
+
+.keys-play {
+  position: absolute;
+  right: 16px;
+  bottom: 52px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  color: #8a8f98;
+  cursor: pointer;
+  transition:
+    scale 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.keys-play:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f7f8f8;
+}
+
+.keys-play:active {
+  scale: 0.97;
+}
+
+.keys-play svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 639px) {
+  .keys-stage {
+    height: 400px;
+    margin-top: 40px;
+  }
+
+  .keys-editor {
+    inset: 8px 0 112px;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .keys-row kbd {
+    min-width: 30px;
+    height: 32px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+
+  .keys-play {
+    bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keys-editor,
+  .keys-row kbd,
+  .keys-play {
+    transition: none;
+  }
+}

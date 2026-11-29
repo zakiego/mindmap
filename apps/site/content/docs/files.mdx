@@ -1,0 +1,41 @@
+---
+title: Files
+description: Where your maps are saved, and how to move one between the web and the desktop app.
+---
+
+Your maps never leave your device. There's no account and no server that stores them.
+
+## In the browser
+
+The web app saves every change to your browser's storage (IndexedDB) as you go. The maps menu at the top left lists them, with New map, Rename, Import and Delete map.
+
+Browser storage belongs to that browser on that device. Clearing your site data deletes the maps, and a private window starts empty. Export a map you want to keep.
+
+## Export and import
+
+Export in the top bar downloads the map as a `.mindmap` file. Import in the maps menu opens one, from the web app or the desktop app, as a new map.
+
+## The .mindmap file
+
+A `.mindmap` file is plain JSON, so it diffs well in git:
+
+```json
+{
+  "version": 1,
+  "map": {
+    "id": "m1",
+    "title": "Trip to Lombok",
+    "rootId": "n1",
+    "nodes": {
+      "n1": { "id": "n1", "parentId": null, "childIds": ["n2"], "text": "Trip to Lombok", "collapsed": false },
+      "n2": { "id": "n2", "parentId": "n1", "childIds": [], "text": "Flights", "collapsed": false }
+    }
+  }
+}
+```
+
+Mindmap checks a file before it opens it. A file with a missing root, a broken branch or an idea listed twice is refused with a message, and nothing changes.
+
+## On the desktop
+
+The desktop app opens and saves `.mindmap` files wherever you keep them. See [Desktop app](/docs/desktop).

@@ -1,0 +1,38 @@
+---
+title: Changelog
+description: Every Mindmap release, newest first.
+---
+
+Mindmap uses [semantic versioning](https://semver.org). Each release is a git tag `vX.Y.Z` on `main`. The desktop app shows yours under Mindmap, About Mindmap. The web app always runs the latest `main`.
+
+- While the version starts with `0.`, a minor bump (`0.2.0`) adds features or changes behavior. A patch bump (`0.1.1`) only fixes things.
+- From `1.0.0` on, a major bump means you have to do something when you upgrade, and the release notes say what.
+- Each release groups its changes by feature. Changes that need action from you on upgrade come first, under "Breaking".
+- Each entry ends with the PR that made it. The first release, `0.1.0`, sums up what existed before this changelog did, so its entries have no link.
+
+## Unreleased
+
+### Site
+
+- Added: Docs with a quick start, every key, how files are saved, the desktop app and this changelog. ([#3](https://github.com/zakiego/mindmap/pull/3))
+
+## 0.2.0 (2026-11-28)
+
+### Desktop app
+
+- Added: Check for Updates in the Mindmap menu, plus a check in the background after launch. ([#1](https://github.com/zakiego/mindmap/pull/1))
+
+## 0.1.0 (2026-11-28)
+
+### Editor
+
+- Added: Keyboard editing: Tab adds a branch, Enter adds the next idea, and dragging an idea onto another moves it.
+
+### Web app
+
+- Added: The editor at mindmap.zakiego.com/app, with maps saved in your browser.
+
+### Desktop app
+
+- Added: First desktop release for macOS, Windows and Linux.
+- Added: Open and save `.mindmap` files, with recent documents.
