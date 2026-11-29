@@ -1,5 +1,6 @@
 {
   "name": "mindmap-monorepo",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.8.1",
@@ -9,7 +10,11 @@
   "scripts": {
     "dev": "pnpm --filter @mindmap/web dev",
     "build": "pnpm --filter @mindmap/web build",
+    "dev:site": "pnpm --filter @mindmap/site dev",
+    "build:site": "pnpm --filter @mindmap/site build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "check:style": "bash scripts/check-style.sh",
+    "release": "node scripts/release.ts"
   }
 }
