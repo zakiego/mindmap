@@ -4,6 +4,9 @@ An open-source mindmap you drive with the keyboard or the mouse. Type a thought,
 
 [Website](https://mindmap.zakiego.com) · [Docs](https://mindmap.zakiego.com/docs) · [Changelog](https://mindmap.zakiego.com/docs/changelog)
 
+> [!NOTE]
+> Mindmap is experimental and still early. Things may change between releases, so keep a copy of any map you care about.
+
 ![Mindmap: a mindmap you build with your keyboard, with a small map and the Tab, Enter and Space keys](apps/web/public/og.png)
 
 Your maps never leave your device. The web app keeps them in the browser, and the desktop app saves them as `.mindmap` files wherever you choose. There's no account and no server that stores them.
