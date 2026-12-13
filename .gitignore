@@ -10,3 +10,4 @@ out
 .source
 *.tsbuildinfo
 next-env.d.ts
+.cloudflare
