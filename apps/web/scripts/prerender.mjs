@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react"
 import { createServer } from "vite"
 
 const root = resolve(import.meta.dirname, "..")
-const page = resolve(root, "dist/index.html")
+const page = resolve(root, ".cloudflare/output/v1/workers/default/assets/index.html")
 
 const server = await createServer({
   root,

@@ -45,6 +45,8 @@ There's nothing to configure. The theme and the look of each map are picked in t
 
 Every push to `main` builds and deploys `apps/web` through Cloudflare Workers Builds. There's no GitHub Actions workflow for it.
 
+The Worker's settings live in `apps/web/cloudflare.config.ts`, since the Cloudflare Vite plugin 2 no longer reads `wrangler.jsonc`. Workers Builds runs the `build` script in `apps/web`, then its `deploy` script, which ships the build output with `cf deploy --prebuilt`.
+
 Pushing a tag like `v0.2.0` (matching `version` in `apps/desktop/mygo.config.ts`) builds macOS (universal), Windows and Linux and publishes them as a GitHub Release, which installed apps pick up as an update. The builds aren't signed yet, so macOS asks you to right-click the app and choose Open the first time, and Windows SmartScreen shows "More info, Run anyway". Releases are cut with `node scripts/release.ts`, see `AGENTS.md`.
 
 `apps/site` builds to a static folder (`apps/site/out`) and isn't deployed yet.
